@@ -1,0 +1,124 @@
+.intro .bid-button {
+  min-height: 48px;
+  padding-inline: 1.85em;
+  margin-top: clamp(22px, 1.85cqw, 30px);
+  border-color: var(--plum);
+  outline-color: var(--plum);
+  background: var(--plum);
+  color: white;
+}
+.intro .bid-button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--plum) 82%, white);
+}
+/* Raise lightness on white paper, retaining the hue of the bid panel. */
+.story-copy h2 {
+  color: #5e2247;
+  color: hsl(from var(--plum) h s 25%);
+}
+
+/* Keep the stage lighting and use the bid panel's plum for the image hue. */
+#clients {
+  --stage-tint: color-mix(in srgb, var(--plum) 32%, transparent);
+  background-color: var(--plum);
+  background-image: linear-gradient(var(--stage-tint), var(--stage-tint)), url("../../public/stills/stage.webp");
+  background-size: cover;
+  background-position: center 57%;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, luminosity;
+  padding-block: clamp(68px, 8.5cqw, 144px);
+}
+.credit-marks {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: clamp(30px, 3.35cqw, 58px);
+  max-width: 1230px;
+}
+.credit-marks li {
+  flex: 0 0 calc(100% / 6);
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.credit-marks img {
+  width: var(--logo-width);
+  filter: drop-shadow(0 2px 8px #15071444);
+}
+@media (max-width: 760px) {
+  #clients { padding-block: clamp(52px, 14cqw, 76px); background-position: 34% 58% }
+  .credit-marks { row-gap: clamp(23px, 6.5cqw, 34px); max-width: 540px }
+  .credit-marks li { flex-basis: calc(100% / 3) }
+}
+
+/* All ten tiles have the same frame. Leave the full 16:9 still in the player. */
+.mosaic.client-selection {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: auto;
+}
+.client-selection a { aspect-ratio: 3 / 2; min-width: 0 }
+.client-selection .edit-image {
+  position: absolute;
+  inset: 0;
+  object-position: var(--frame-focus);
+}
+/* The reaction lives on the right hand side of a two-shot. */
+.client-selection [data-still="smart-play"] .edit-image {
+  inset: 0 0 auto auto;
+  max-width: none;
+  width: 178%;
+  height: auto;
+  transform-origin: 79% 30%;
+}
+/* Keep the cannon clear of the sign and boxes, and the runner clear of the mark. */
+.client-selection [data-still="big-noon"] .edit-image {
+  inset: 0 auto auto -29%;
+  max-width: none;
+  width: 165%;
+  height: auto;
+  transform-origin: 50% 25%;
+}
+.client-selection [data-still="moat"] .edit-image {
+  inset: -9% auto auto -23%;
+  max-width: none;
+  width: 143%;
+  height: auto;
+}
+.client-selection .spot-marks {
+  display: flex;
+  align-items: center;
+  gap: .92em;
+  position: absolute;
+  z-index: 1;
+  bottom: 8.3%;
+  left: 5.6%;
+  max-width: 86%;
+  font-size: clamp(8.8px, .84cqw, 19px);
+  filter: drop-shadow(0 1px 3px #10091466);
+}
+.spot-marks img { width: var(--mark-size); height: auto; min-width: 0 }
+.spot-marks img[data-mark="hgtv"] { --mark-size: 5.3em }
+.spot-marks img[data-mark="mercury"] { --mark-size: 8.6em }
+.spot-marks img[data-mark="spectrum-business"] { --mark-size: 7.25em }
+.spot-marks img[data-mark="wwe"] { --mark-size: 2.4em }
+.spot-marks img[data-mark="fox-sports"] { --mark-size: 4.05em }
+.spot-marks img[data-mark="espn"] { --mark-size: 4.8em }
+.spot-marks img[data-mark="factor"] { --mark-size: 6em }
+.spot-marks img[data-mark="dish"] { --mark-size: 5.1em }
+.spot-marks img[data-mark="wendys"] { --mark-size: 5.4em }
+.spot-marks img[data-mark="topps"] { --mark-size: 4.95em }
+.spot-marks img[data-mark="disney"] { --mark-size: 5.4em }
+.client-selection a::after {
+  background: radial-gradient(ellipse 83% 63% at 3% 106%, #0d0309bd, #0d030946 54%, transparent);
+}
+.client-selection a[data-still="smart-play"]::after {
+  background: radial-gradient(ellipse 88% 46% at 15% 104%, #0d0309ec, #0d030987 50%, transparent);
+}
+.story[aria-labelledby="moat-title"] .story-photo img { object-position: 76% 50% }
+.story[aria-labelledby="brothers-title"] .story-photo img { object-position: 50% 50% }
+@media (max-width: 960px) {
+  .mosaic.client-selection { grid-template-columns: repeat(2,minmax(0, 1fr)) }
+  .client-selection .spot-marks { font-size: clamp(7.2px, 2.15cqw, 16px) }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 468 104" fill="#fff" fill-rule="evenodd" role="img" aria-label="Onde">
+  <title>Onde</title>
+  <desc>An oval O echoes the glass stopper. A ripple runs through the E.</desc>
+  <path d="M55 1C89 1 109 23 109 52S89 103 55 103 1 81 1 52 21 1 55 1ZM55 7C32 7 21 25 21 52S32 97 55 97 89 79 89 52 78 7 55 7Z"/>
+  <path d="M137 101V3H154L221 76V3H229V102H222L145 19V101Z"/>
+  <path d="M264 3H303C339 3 363 20 363 51S340 101 303 101H264ZM282 9V95H302C330 95 343 79 343 51S329 9 302 9Z"/>
+  <path d="M393 3H463V10H411V47C429 37 441 56 459 44V51C441 63 429 44 411 54V94H467V101H393Z"/>
+</svg>

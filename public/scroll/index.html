@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Scroll cues · Creative Productions</title>
+  <link rel="icon" href="../favicon.svg" />
+  <link rel="stylesheet" href="./cues.css" />
+  <style>
+    :root {
+      --paper: #f9f3ed;
+      --ink: #290f1f;
+      --muted: #d1bbcb;
+      --rule: rgb(249 243 237 / .28);
+      --gap: clamp(12px, 1.5vw, 32px);
+      --cue-iterations: infinite;
+      background: var(--ink);
+      color: var(--paper);
+      font: 400 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color-scheme: dark;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body {
+      width: min(91%, 1640px);
+      margin: auto;
+      padding-bottom: 44px;
+    }
+    a, button, label, select {
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    button, select, fieldset { margin: 0; border: 0; padding: 0; background: none }
+    :focus-visible, label:has(input:focus-visible) { outline: 2px solid white; outline-offset: 4px }
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      flex: none;
+    }
+    header, .masthead, .tools, fieldset, .caption, .control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      min-height: clamp(60px, 7.5vh, 88px);
+      border-bottom: 1px solid var(--rule);
+      font-size: .93rem;
+    }
+    .control { gap: .55em; min-height: 44px }
+    header .control:hover, label:hover, select:hover, .sample:hover .name {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    .home { font-weight: 500; letter-spacing: -.02em }
+    .masthead { align-items: end; margin: clamp(20px, 3.5vh, 48px) 0 26px; gap: var(--gap) }
+    h1 {
+      margin: 0 0 0 -.045em;
+      font: 400 clamp(52px, 5.2vw, 96px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.053em;
+    }
+    .tools { gap: clamp(20px, 4vw, 72px); font-size: .93rem }
+    fieldset { gap: 22px; min-width: 0 }
+    label { position: relative; color: var(--muted) }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    label:has(:checked) {
+      box-shadow: inset 0 -1px var(--paper);
+      color: var(--paper);
+    }
+    label:has(:checked):hover { text-decoration: none }
+    .frames {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+    }
+    .frames svg { position: absolute; right: 0; pointer-events: none }
+    select { appearance: none; padding: 0 30px 0 0; min-height: 44px }
+    option { background: var(--ink); color: var(--paper) }
+    .sheet {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(20px, 3.6vh, 46px) var(--gap);
+    }
+    .frame {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      isolation: isolate;
+      aspect-ratio: 16/9;
+      padding-bottom: clamp(8px, 1vw, 18px);
+      color: white;
+      background: #1c0c1c;
+    }
+    .frame img, .frame::after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+    .frame::after {
+      content: "";
+      background: linear-gradient(transparent 44%, rgb(27 12 29 / .58));
+    }
+    .frame img[src$="stride.webp"] { object-position: 62% 50% }
+    .frame img[src$="drive.webp"] { object-position: 60% 50% }
+    .caption { gap: .65em; line-height: 1.2; margin-top: 12px }
+    .number { color: var(--muted); font: .76rem "SFMono-Regular", Consolas, monospace }
+    .name { margin-right: auto; font-size: clamp(17px, 1.45vw, 24px); letter-spacing: -.02em }
+    .caption svg { width: 18px }
+    .sample:hover .frame, .sample:focus-visible .frame { outline: 1px solid var(--paper); outline-offset: -1px }
+    [data-device="touch"] .frame { aspect-ratio: 3/4; padding-bottom: 12px }
+    .note {
+      border-top: 1px solid var(--rule);
+      margin: clamp(24px, 4vh, 56px) 0 0;
+      padding-top: 16px;
+      font-size: .92rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+    @media (min-width: 1000px) {
+      [data-device="touch"] .sheet { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+      [data-device="touch"] .frame { aspect-ratio: 9/17 }
+    }
+    @media (max-width: 760px) {
+      .masthead { align-items: start; flex-direction: column; gap: 6px; margin-bottom: 14px }
+      .tools { width: 100% }
+      .caption { gap: 8px; margin-top: 10px }
+    }
+    @media (max-width: 560px) {
+      .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .caption svg { width: 16px }
+      header, .tools, .note { font-size: .875rem }
+    }
+    @media (max-width: 359px) {
+      header, .tools { font-size: .8rem }
+      .control { gap: .35em }
+      .caption .number { display: none }
+    }
+    @media (max-width: 280px) {
+      header, .tools { flex-wrap: wrap; gap: 0 }
+      .sheet { grid-template-columns: 1fr }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="control home" href="../">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>
+      Creative Productions
+    </a>
+    <button type="button" class="control" id="motion">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8 0V5" stroke-width="2.5"/></svg>
+      <span>Pause motion</span>
+    </button>
+    <span id="reduced" hidden>Reduced motion</span>
+  </header>
+  <main>
+    <div class="masthead">
+      <h1>Scroll cues</h1>
+      <div class="tools">
+        <fieldset id="devices">
+          <legend class="sr-only">Device preview</legend>
+          <label class="control">
+            <input type="radio" name="device" class="sr-only" value="desktop" checked />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4m-5 0h10"/></svg>
+            Desktop
+          </label>
+          <label class="control">
+            <input type="radio" name="device" class="sr-only" value="touch" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 19h4"/></svg>
+            Touch
+          </label>
+        </fieldset>
+        <span class="control" id="touch-only" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 19h4"/></svg>
+          Touch preview
+        </span>
+        <div class="frames">
+          <select aria-label="Background for all six cues" id="background">
+            <option value="">Mixed frames</option>
+            <option value="coast">Coast</option>
+            <option value="stride">Stadium</option>
+            <option value="suds">Puppy</option>
+            <option value="luma">Citrus</option>
+            <option value="stage">Soundstage</option>
+            <option value="drive">Sunset</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="sheet"></div>
+    <p class="note">Select a cue to try it on the homepage. <span id="timing">The animation loops here and runs twice on the site.</span></p>
+  </main>
+  <template id="sample">
+    <a class="sample">
+      <span class="frame">
+        <img alt="" />
+        <span class="cue" aria-hidden="true"><span></span></span>
+      </span>
+      <span class="caption">
+        <span class="number" aria-hidden="true"></span>
+        <span class="name"></span>
+        <span class="sr-only">on the homepage</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </span>
+    </a>
+  </template>
+  <script>
+    const base = location.protocol === 'file:' ? '../../../Creative Productions.html' : '../';
+    document.querySelector('.home').href = base;
+    const studies = [
+      ["line", "Line", "coast"],
+      ["cascade", "Cascade", "stride"],
+      ["wheel", "Wheel", "suds"],
+      ["orbit", "Orbit", "luma"],
+      ["trail", "Trail", "stage"],
+      ["fold", "Fold", "drive"]
+    ];
+    const finePointer = matchMedia("(min-width: 761px) and (pointer: fine) and (hover: hover)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const devices = document.querySelector("#devices");
+    const background = document.querySelector("#background");
+    const motion = document.querySelector("#motion");
+    const sheet = document.querySelector(".sheet");
+    const template = document.querySelector("#sample");
+
+    for (const [index, [slug]] of studies.entries()) {
+      const node = template.content.cloneNode(true);
+      node.querySelector(".number").textContent = String(index + 1).padStart(2, "0");
+      node.querySelector(".cue").dataset.cue = slug;
+      sheet.append(node);
+    }
+
+    function render() {
+      const touch = !finePointer.matches || devices.querySelector(":checked").value === "touch";
+      devices.hidden = !finePointer.matches;
+      document.querySelector("#touch-only").hidden = finePointer.matches;
+      document.body.dataset.device = touch ? "touch" : "desktop";
+      for (const [index, [slug, name, still]] of studies.entries()) {
+        const sample = sheet.children[index];
+        sample.href = base + "?cue=" + slug + (touch && finePointer.matches ? "&input=touch" : "");
+        const frame = background.value || still;
+        const image = touch && frame === "coast" ? "portrait" : frame;
+        sample.querySelector("img").src = "../stills/" + image + ".webp";
+        sample.querySelector(".cue").toggleAttribute("data-touch", touch);
+        sample.querySelector(".name").textContent = touch && slug === "wheel" ? "Swipe" : name;
+      }
+    }
+
+    let paused = false;
+    function updateMotion() {
+      motion.hidden = reduced.matches;
+      document.querySelector("#reduced").hidden = !reduced.matches;
+      document.querySelector("#timing").hidden = reduced.matches;
+      motion.querySelector("span").textContent = paused ? "Resume motion" : "Pause motion";
+      motion.querySelector("path").setAttribute("d", paused ? "M7 5 18 12 7 19Z" : "M8 5v14m8 0V5");
+      sheet.style.setProperty("--cue-state", paused ? "paused" : "running");
+    }
+    motion.addEventListener("click", () => {
+      paused = !paused;
+      updateMotion();
+    });
+    reduced.addEventListener("change", updateMotion);
+    finePointer.addEventListener("change", render);
+    devices.addEventListener("change", render);
+    background.addEventListener("change", render);
+    updateMotion();
+    render();
+  </script>
+</body>
+</html>

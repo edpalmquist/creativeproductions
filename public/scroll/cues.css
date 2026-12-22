@@ -1,0 +1,207 @@
+/* Shared with the homepage. The link supplies the destination and accessible name. */
+.cue {
+  display: inline-block;
+  position: relative;
+  width: 44px;
+  height: 48px;
+  pointer-events: none;
+  color: inherit;
+  filter: drop-shadow(0 1px 3px rgb(18 5 19 / .36));
+}
+
+.cue > span,
+.cue::before, .cue::after,
+.cue > span::before, .cue > span::after {
+  box-sizing: border-box;
+  position: absolute;
+  animation-duration: 2.2s;
+  animation-timing-function: cubic-bezier(.52, 0, .22, 1);
+  animation-iteration-count: var(--cue-iterations, 2);
+  animation-play-state: var(--cue-state, running);
+}
+
+/* A light travels along the shaft. The tip holds its position. */
+.cue[data-cue="line"]::before,
+.cue[data-cue="line"]::after {
+  content: "";
+  inset: 6px 21px 7px;
+  background: currentColor;
+  border-radius: 1px;
+  opacity: .28;
+}
+.cue[data-cue="line"]::after {
+  opacity: 1;
+  animation-name: cue-draw;
+}
+.cue[data-cue="line"] > span,
+.cue[data-cue="cascade"]::before,
+.cue[data-cue="cascade"]::after,
+.cue[data-cue="orbit"] > span::after,
+.cue[data-cue="wheel"] > span {
+  content: "";
+  width: 15px;
+  height: 15px;
+  left: 14.5px;
+  top: 23px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@keyframes cue-draw {
+  0%, 10%, 78%, 100% { clip-path: inset(0) }
+  37% { clip-path: inset(100% 0 0) }
+  37.1%, 45% { clip-path: inset(0 0 100%) }
+}
+
+/* Both chevrons stay put as the second catches the light. */
+.cue[data-cue="cascade"]::before,
+.cue[data-cue="cascade"]::after {
+  top: 9px;
+  opacity: .68;
+  animation-name: cue-light;
+}
+.cue[data-cue="cascade"]::after {
+  top: 19px;
+  opacity: 1;
+  animation-delay: .24s;
+}
+@keyframes cue-light {
+  15%, 70% { opacity: .32 }
+  43% { opacity: 1 }
+}
+
+/* Touch is the default. A fingertip traces a short upward swipe. */
+.cue[data-cue="wheel"]::before {
+  content: "";
+  inset: 7px 21px 18px;
+  background: currentColor;
+  border-radius: 2px;
+  opacity: .42;
+}
+.cue[data-cue="wheel"]::after {
+  content: "";
+  inset: 23px 18px auto;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation-name: cue-swipe;
+}
+.cue[data-cue="wheel"] > span {
+  width: 10px;
+  height: 10px;
+  left: 17px;
+  top: 30px;
+}
+@keyframes cue-swipe {
+  0%, 20%, 100% { transform: none; opacity: 1 }
+  60%, 72% { transform: translateY(-18px); opacity: 0 }
+  72.1% { transform: none; opacity: 0 }
+}
+@media (min-width: 761px) and (pointer: fine) and (hover: hover) {
+  .cue[data-cue="wheel"]:not([data-touch])::before {
+    inset: 7px 12px;
+    border: 1.6px solid currentColor;
+    border-radius: 10px;
+    background: none;
+    opacity: 1;
+  }
+  .cue[data-cue="wheel"]:not([data-touch])::after {
+    inset: 14px 20.5px auto;
+    height: 6px;
+    border-radius: 2px;
+    animation-name: cue-wheel;
+  }
+  .cue[data-cue="wheel"]:not([data-touch]) > span { display: none }
+}
+@keyframes cue-wheel {
+  0%, 16%, 100% { transform: none; opacity: 1 }
+  44% { opacity: 1 }
+  62% { transform: translateY(10px); opacity: 0 }
+  62.1%, 74% { transform: none; opacity: 0 }
+}
+
+/* The arrow stays readable while a highlight turns around it. */
+.cue[data-cue="orbit"]::before,
+.cue[data-cue="orbit"]::after {
+  content: "";
+  inset: 5px 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: .5;
+}
+.cue[data-cue="orbit"]::after {
+  border-color: currentColor transparent transparent;
+  opacity: 0;
+  animation-name: cue-turn;
+}
+.cue[data-cue="orbit"] > span {
+  inset: 15px 21px 16px;
+  background: currentColor;
+}
+.cue[data-cue="orbit"] > span::after {
+  width: 11px;
+  height: 11px;
+  left: -4.5px;
+  top: 5px;
+}
+@keyframes cue-turn {
+  0%, 8% { transform: rotate(-80deg); opacity: 0 }
+  24%, 66% { opacity: 1 }
+  87%, 100% { transform: rotate(280deg); opacity: 0 }
+}
+
+.cue[data-cue="trail"]::before,
+.cue[data-cue="trail"] > span,
+.cue[data-cue="trail"]::after {
+  content: "";
+  inset: 10px 19.5px auto;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation-name: cue-dot;
+  opacity: .45;
+}
+.cue[data-cue="trail"] > span {
+  top: 21.5px;
+  animation-delay: .18s;
+  opacity: .7;
+}
+.cue[data-cue="trail"]::after {
+  top: 33px;
+  animation-delay: .36s;
+  opacity: 1;
+}
+@keyframes cue-dot {
+  10%, 62% { opacity: .32; transform: scale(.75) }
+  34% { opacity: 1; transform: scale(1.22) }
+}
+
+/* Two halves pivot on the same point. */
+.cue[data-cue="fold"]::before, .cue[data-cue="fold"]::after {
+  content: "";
+  top: 28px;
+  left: 5px;
+  height: 2px;
+  width: 17px;
+  background: currentColor;
+  border-radius: 1px;
+  transform-origin: calc(100% - .25px) 50%;
+  transform: rotate(var(--tilt));
+  --tilt: 34deg;
+  animation-name: cue-fold;
+}
+.cue[data-cue="fold"]::after {
+  left: 22px;
+  transform-origin: .25px 50%;
+  --tilt: -34deg;
+}
+@keyframes cue-fold {
+  0%, 16%, 74%, 100% { transform: rotate(var(--tilt)) }
+  40%, 48% { transform: translateY(-5px) rotate(0deg) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue > span, .cue::before, .cue::after, .cue > span::before, .cue > span::after {
+    animation: none !important;
+  }
+}

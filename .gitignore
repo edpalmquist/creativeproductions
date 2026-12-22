@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.DS_Store
+.vite/
+.env
+.env.local
+Creative Productions.html
+
+.taste-skill/
+
+# Local footage, edit sessions, exports and project notes
+/videos/
+/Hero Reel/
+/Client Review/
+/docs/
+/Creative Productions - *.html
+/design-qa.md
+/AGENTS.md
+/README.md
+/scripts/homepage-review.mjs
+/scripts/strategy.mjs
+/scripts/client-review.mjs
+.env.*
+.netlify/
+._*
