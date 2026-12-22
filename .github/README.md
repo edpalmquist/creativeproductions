@@ -1,6 +1,6 @@
 # Creative Productions
 
-The complete reviewed website is in [site/](../site/). Serve that folder as a static site with no build step. Open `index.html` for the logo layout or `With grid.html` for the gallery. Both use the same silent 1080p reel.
+The complete reviewed website is in [site/](../site/). Netlify rebuilds the two pages from source and publishes only this folder, as configured in `netlify.toml`. Open `index.html` for the logo layout or `With grid.html` for the gallery. Both use the same silent 1080p reel.
 
 The form creates a local draft. Email delivery is not connected.
 
