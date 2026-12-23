@@ -3,20 +3,25 @@ const pages = { about: "About", contact: "Contact" };
 
 // Source dimensions preserve native framing before each image loads.
 export const gallery = [
-  ["bts-rain", "Two crew members in ponchos squeeze under a small umbrella in the rain.", 1086, 1448],
   ["company", "A crew lines up a car shot on a desert road at sunset.", 1536, 1024],
+  ["bts-rain", "Two crew members in ponchos squeeze under a small umbrella in the rain.", 1086, 1448],
+  ["enhanced-fireworks", "Rey Mysterio leaps in front of a fan of fireworks.", 1671, 941],
+  ["bts-last-looks", "An actor stifles a laugh during a makeup touch-up.", 1086, 1448],
+  ["enhanced-moat", "An alligator scrambles out of a pond and across the lawn.", 1672, 941],
+  ["bts-load-in", "A crew member carries a cluster of red balloons into a studio.", 1086, 1448],
   ["reel-landing", "A man in a suit lands in a cloud of dust on a warehouse floor.", 1920, 1080],
-  ["bts-reset", "A crew member lines up bowls of cereal with tape marks on a kitchen table.", 1448, 1086],
-  ["reel-gator", "An alligator with its jaws wide open makes a run across a lawn.", 1920, 1080],
+  ["bts-pool", "A stylist nudges a pink inflatable flamingo into position in the pool.", 1086, 1448],
   ["bts-diner", "An actor and a crew member share a laugh in a red diner booth.", 1536, 1024],
-  ["bts-reverse-stage", "A beam cuts across the soundstage as the crew sets up a large light.", 1672, 941],
   ["bts-parking-lot", "A man unloading a truck tries to carry an armful of basketballs.", 1086, 1448],
-  ["reel-reaction", "A football fan in a black jersey lets out a yell.", 1920, 1080],
-  ["bts-citrus", "A food stylist uses tweezers to arrange citrus leaves on a bright yellow tabletop.", 1536, 1024],
   ["good-boy-set", "A trainer holds a rubber duck to catch a puppy’s eye during a bubble bath.", 1536, 1024],
-  ["reel-jump", "A stunt performer leaps in front of a shower of sparks.", 1920, 1080],
-  ["bts-mascot", "Two crew members crack up as a teammate in a bird mascot head spreads his arms.", 1536, 1024],
+  ["bts-rigging", "A crew member secures a large diffusion frame overhead.", 1086, 1448],
 ];
+
+function describeFrame(name, alt) {
+  if (name.startsWith("reel-")) return `Reel still. ${alt}`;
+  if (name.startsWith("enhanced-")) return `AI-enhanced commercial still. ${alt}`;
+  return `Set illustration. ${alt}`;
+}
 
 function Header({ page }) {
   return <header>
@@ -65,7 +70,7 @@ function About() {
             {gallery.map(([name, alt, width, height]) =>
               <img key={name} src={`/images/${name}.webp`} width={width} height={height}
                 style={{ "--ratio": width / height }}
-                alt={duplicate ? "" : `${name.startsWith("reel-") ? "Reel still" : "Set illustration"}. ${alt}`} />
+                alt={duplicate ? "" : describeFrame(name, alt)} />
             )}
           </div>
         )}

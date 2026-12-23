@@ -45,12 +45,18 @@ test("About loops uncropped stills with native proportions and no caption overla
   const sources = strip => [...strip[2].matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
   const frames = sources(strips[0]);
   assert.equal(new Set(frames).size, frames.length);
-  assert.doesNotMatch(about, /<figcaption|bts-props|object-position/);
+  assert.ok(frames.length <= 15);
+  assert.doesNotMatch(about, /<figcaption|bts-(props|mascot|reset|reverse-stage)|reel-reaction|object-position/);
   assert.deepEqual(frames, sources(strips[1]));
   const ratios = [...strips[0][2].matchAll(/width="(\d+)" height="(\d+)"/g)].map(([, w, h]) => w / h);
   assert.equal(ratios.length, frames.length);
-  assert.ok(ratios.some(r => r < 1) && ratios.some(r => r > 1.7));
-  assert.equal(frames.filter(path => path.includes("/reel-")).length, 4);
+  for (const [i, ratio] of ratios.entries()) {
+    const next = ratios[(i + 1) % ratios.length];
+    assert.ok((ratio < 1) !== (next < 1), "Alternate wide and tall images across the loop");
+  }
+  assert.match(strips[0][2], /Reel still\./);
+  assert.match(strips[0][2], /Set illustration\./);
+  assert.equal((strips[0][2].match(/AI-enhanced commercial still\./g) || []).length, 2);
   assert.deepEqual(readdirSync(out + "images").sort(),
     ["opening.webp", ...frames.map(path => path.slice("/images/".length))].sort());
   assert.equal(Number(about.match(/--strip-ratio:([\d.]+)/)[1]), ratios.reduce((sum, r) => sum + r, 0));
