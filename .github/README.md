@@ -4,7 +4,7 @@ The Netlify site has three pages at `/`, `/about/` and `/contact/`. The logo lin
 
 The static Contact page includes a Netlify form named `contact`. Detection and notifications are managed in the Netlify dashboard. Without a detected form the page offers the provisional email address.
 
-The About gallery mixes frames from the supplied footage with AI-generated illustrations of life on a set. Files named `reel-*` are direct frame grabs. Files named `enhanced-*` are AI restorations of scenes in the spots and may contain reconstructed details. Other photos are illustrations. Maintain the native dimensions and place the desert crew immediately after the alligator. Keep the full edit under 16 images.
+The About gallery mixes frames from the supplied footage with AI-generated illustrations of life on a set. Files named `reel-*` are direct frame grabs. Files named `enhanced-*` are AI restorations of scenes in the spots and may contain reconstructed details. Other photos are illustrations. Maintain the native dimensions and keep the full edit under 16 images. The gallery test checks the selected order in both copies of the loop.
 
 ## Editing
 
