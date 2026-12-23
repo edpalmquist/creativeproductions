@@ -38,21 +38,22 @@ test("the reel loads just one video source at runtime and the bid links share a 
   assert.ok(statSync(out + "hero-portrait.mp4").size < statSync(out + "hero.mp4").size);
 });
 
-test("About loops one mixed sequence with distinct reel and illustrative credits", () => {
+test("About loops uncropped stills with native proportions and no caption overlays", () => {
   assert.match(about, /Behind the scenes/);
   const strips = [...about.matchAll(/<div class="strip" aria-hidden="(true|false)">(.*?)<\/div>/g)];
   assert.deepEqual(strips.map(s => s[1]), ["false", "true"]);
   const sources = strip => [...strip[2].matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
   const frames = sources(strips[0]);
-  assert.equal(new Set(frames).size, 11);
-  assert.equal(frames.length, 11);
+  assert.equal(new Set(frames).size, frames.length);
+  assert.doesNotMatch(about, /<figcaption|bts-props|object-position/);
   assert.deepEqual(frames, sources(strips[1]));
-  assert.deepEqual(frames.map(url => url.startsWith("/images/reel-") ? "Reel still" : "Set illustration"),
-    [...strips[0][2].matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map(match => match[1]));
+  const ratios = [...strips[0][2].matchAll(/width="(\d+)" height="(\d+)"/g)].map(([, w, h]) => w / h);
+  assert.equal(ratios.length, frames.length);
+  assert.ok(ratios.some(r => r < 1) && ratios.some(r => r > 1.7));
   assert.equal(frames.filter(path => path.includes("/reel-")).length, 4);
   assert.deepEqual(readdirSync(out + "images").sort(),
     ["opening.webp", ...frames.map(path => path.slice("/images/".length))].sort());
-  assert.match(about, new RegExp("--frames:" + frames.length));
+  assert.equal(Number(about.match(/--strip-ratio:([\d.]+)/)[1]), ratios.reduce((sum, r) => sum + r, 0));
   assert.doesNotMatch(strips[0][2], /alt=""/);
   assert.doesNotMatch(strips[1][2], /alt="[^"]/);
 });
