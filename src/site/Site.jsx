@@ -3,16 +3,12 @@ const pages = { about: "About", contact: "Contact" };
 
 // Source dimensions preserve native framing before each image loads.
 export const gallery = [
-  ["company", "A crew lines up a car shot on a desert road at sunset.", 1536, 1024],
-  ["bts-rain", "Two crew members in ponchos squeeze under a small umbrella in the rain.", 1086, 1448],
   ["enhanced-fireworks", "Rey Mysterio leaps in front of a fan of fireworks.", 1671, 941],
   ["bts-last-looks", "An actor stifles a laugh during a makeup touch-up.", 1086, 1448],
   ["enhanced-moat", "An alligator scrambles out of a pond and across the lawn.", 1672, 941],
-  ["bts-load-in", "A crew member carries a cluster of red balloons into a studio.", 1086, 1448],
+  ["company", "A crew lines up a car shot on a desert road at sunset.", 1536, 1024],
   ["reel-landing", "A man in a suit lands in a cloud of dust on a warehouse floor.", 1920, 1080],
   ["bts-pool", "A stylist nudges a pink inflatable flamingo into position in the pool.", 1086, 1448],
-  ["bts-diner", "An actor and a crew member share a laugh in a red diner booth.", 1536, 1024],
-  ["bts-parking-lot", "A man unloading a truck tries to carry an armful of basketballs.", 1086, 1448],
   ["good-boy-set", "A trainer holds a rubber duck to catch a puppy’s eye during a bubble bath.", 1536, 1024],
   ["bts-rigging", "A crew member secures a large diffusion frame overhead.", 1086, 1448],
 ];

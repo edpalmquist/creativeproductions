@@ -196,18 +196,16 @@ p { line-height: 1.48; text-wrap: pretty }
   .motion-toggle { display: none }
   .ticker { animation: none; position: static; width: 100% }
   .strip[aria-hidden="true"] { display: none }
-  /* In the static layout fit one, two or three wide/portrait pairs to a row.
-     Give each shot space proportional to its original aspect ratio. */
+  /* Allow the two adjacent wides to share a row in the static layout. */
   .strip {
-    --row-height: 37vw;
+    --row-height: 26vw;
     width: 100%;
     height: auto;
     padding-right: 0;
     flex-wrap: wrap;
     align-items: center;
   }
-  @media (min-width: 820px) { .strip { --row-height: 18.5vw } }
-  @media (min-width: 1620px) { .strip { --row-height: 12vw } }
+  @media (min-width: 820px) { .strip { --row-height: 16vw } }
   .strip img { flex: var(--ratio) 1 calc(var(--ratio) * var(--row-height)); min-width: 0; height: auto }
   .gallery { height: auto }
   .about { justify-content: space-between }

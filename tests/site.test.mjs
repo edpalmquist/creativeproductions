@@ -50,10 +50,11 @@ test("About loops uncropped stills with native proportions and no caption overla
   assert.deepEqual(frames, sources(strips[1]));
   const ratios = [...strips[0][2].matchAll(/width="(\d+)" height="(\d+)"/g)].map(([, w, h]) => w / h);
   assert.equal(ratios.length, frames.length);
-  for (const [i, ratio] of ratios.entries()) {
-    const next = ratios[(i + 1) % ratios.length];
-    assert.ok((ratio < 1) !== (next < 1), "Alternate wide and tall images across the loop");
-  }
+  assert.ok(ratios.some(r => r < 1) && ratios.some(r => r > 1));
+  assert.deepEqual(frames.map(path => path.split("/").pop()), [
+    "enhanced-fireworks.webp", "bts-last-looks.webp", "enhanced-moat.webp", "company.webp",
+    "reel-landing.webp", "bts-pool.webp", "good-boy-set.webp", "bts-rigging.webp",
+  ]);
   assert.match(strips[0][2], /Reel still\./);
   assert.match(strips[0][2], /Set illustration\./);
   assert.equal((strips[0][2].match(/AI-enhanced commercial still\./g) || []).length, 2);
