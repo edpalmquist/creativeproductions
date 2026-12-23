@@ -25,14 +25,14 @@ export const services = [
   },
   {
     name: "Pre-production",
-    body: "We scout locations, cast the spot and book the crew around your shoot dates.",
+    body: "We cast the spot and scout locations that feel true to the characters in your script.",
   },
   {
     name: "On set",
-    body: "Your producer keeps the day on schedule and clears any extra costs with you first.",
+    body: "We work with the cast to get the timing right, down to the pause before a punchline.",
   },
   {
-    name: "Production support",
-    body: "We can take care of permits, payroll and wrap for your team.",
+    name: "Production team",
+    body: "We choose the crew for each spot based on the look and feel you’re after.",
   },
 ];

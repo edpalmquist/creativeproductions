@@ -52,12 +52,11 @@ test('desktop and mobile navigation link to every section in homepage order', ()
   for (const attr of ['muted', 'loop', 'autoPlay', 'playsInline']) assert.ok(videos[0].includes(attr));
   assert.match(hero, /\/stills\/coast\.webp/);
   assert.match(hero, /src="\/identity\/parallax\.svg"/);
-  assert.match(hero, /<h1>You bring the brief\. <span>We’ll run the shoot\.<\/span><\/h1>/);
+  assert.match(hero, /<h1>You bring the brief\. <span>We’ll make the spot\.<\/span><\/h1>/);
   assert.doesNotMatch(hero, /commercials|promos/i);
   assert.match(hero, /<a\b[^>]*href="#intro"[^>]*>\s*<span\b[^>]*data-cue="mouse"/);
   assert.doesNotMatch(hero, /<p\b|<br\b|<canvas\b|\bcontrols=|portrait\.webp/);
-  assert.match(intro, /We make commercials and promos for brands, agencies and networks\./);
-  assert.match(intro, /line producers/);
+  assert.match(intro, /<p>We produce commercials and promos for brands, agencies and networks\.<\/p>/);
   assert.match(intro, /href="#bid">Request a bid/);
   assert.equal(scope.match(/<svg\b/g)?.length, services.length);
   const titles = [...scope.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)].map(m => m[1].replaceAll('&amp;', '&'));
@@ -69,6 +68,19 @@ test('desktop and mobile navigation link to every section in homepage order', ()
   assert.match(contact, /href="mailto:info@creativeproductions\.com"/);
   assert.match(contact, /<form\b.*?type="submit">Send us a message<\/button>.*?<\/form>/s);
   assert.doesNotMatch(html, /<\/main>\s*<footer|instagram|facebook/i);
+});
+
+test('all homepage versions present Creative Productions as a production company', () => {
+  const selection = { films, stories, credits };
+  const pages = [
+    renderHomepage(), renderHomepage('?view=edit'), renderHomepage('?view=production'),
+    renderHomepage('', {}, selection), renderHomepage('?work=on', {}, selection),
+  ];
+  for (const page of pages) {
+    assert.match(page, /brands, agencies and networks/);
+    assert.doesNotMatch(page, /line[- ]produc|your director|production support|payroll/i);
+  }
+  assert.match(read('index.html'), /name="description" content="Creative Productions is a film production company/);
 });
 
 test('optional no-grid mode and previously shared notes-off links stay navigable', () => {
@@ -306,7 +318,7 @@ test('all three offline entries select the intended homepage and include local f
 
 test('the production alternative goes straight to an inquiry and keeps the sample stories off the page', () => {
   const html = renderHomepage('?view=production');
-  assert.match(html, /Bring us in <span>on your next shoot\.<\/span>/);
+  assert.match(html, /Let’s make <span>your next spot\.<\/span>/);
   assert.equal(html.match(/<section\b/g)?.length, 7);
   assert.equal(html.match(/href="#film\//g)?.length, spots.length);
   assert.equal(html.match(/href="#bid">Request a bid/g)?.length, 2);
@@ -314,7 +326,7 @@ test('the production alternative goes straight to an inquiry and keeps the sampl
   assert.doesNotMatch(html, /<details|<summary|#questions|FAQ|accordion/i);
   assert.match(html, /A rough brief is enough to start/);
   assert.match(html, /Full production/);
-  assert.match(html, /Line producing/);
+  assert.match(html, /The brief/);
   assert.doesNotMatch(html, /Eyes on the duck|The splash test|#stories|testimonial|quarterback/i);
   for (const page of [html, renderHomepage('?view=production&work=off')]) {
     for (const [, id] of page.matchAll(/href="#([^"/]+)"/g)) assert.ok(page.includes('id="' + id + '"'), id);

@@ -24,7 +24,7 @@ function Opening() {
           </button>
         </div>
         <div data-reveal>
-          <p>Bring us a script and we’ll put together the budget, crew and schedule. Already have a director? We can join your team as line producers.</p>
+          <p>We work with brands, agencies and networks to take a spot from the first brief through the final day on set.</p>
           <a className="text-link" href="#contact">Request a bid</a>
         </div>
       </div>

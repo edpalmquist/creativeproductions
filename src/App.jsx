@@ -42,7 +42,7 @@ function Services() {
 
 function Intro() {
   return <section className="intro" id="intro" aria-label="About Creative Productions" data-reveal>
-    <p>We make commercials and promos for brands, agencies and networks. We can put the whole production together or work alongside your director as line producers.</p>
+    <p>We produce commercials and promos for brands, agencies and networks.</p>
     <a className={review ? "button bid-button" : "text-link"} href="#bid">Request a bid</a>
   </section>;
 }

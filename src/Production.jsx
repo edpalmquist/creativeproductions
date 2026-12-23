@@ -17,32 +17,32 @@ function BidLink() {
 function Start() {
   return <>
     <Hero links={links}>
-      <h1 className="ts-title">Bring us in <span>on your next shoot.</span></h1>
+      <h1 className="ts-title">Let’s make <span>your next spot.</span></h1>
     </Hero>
     <section className="production-intro" id="intro" aria-label="About Creative Productions">
       <div className="wrap" data-reveal>
-        <p>We produce commercials and promos for brands, agencies and networks. We can run the entire shoot or join your director’s team.</p>
+        <p>We produce commercials and promos for brands, agencies and networks.</p>
         <BidLink />
       </div>
     </section>
   </>;
 }
 
-// These photographs illustrate how a team can engage us. They carry no client credit.
-const engagements = [
+// These photographs illustrate our approach. They carry no client credit.
+const stages = [
   {
-    title: "Full production",
-    copy: "Bring us in while the script is still changing. We’ll price the options with you and put the team together. You’ll have a producer to call from the first bid through wrap.",
+    title: "The brief",
+    copy: "Send us your script, your boards or just a few lines about the idea. Who do you want to reach? What do you want them to remember?",
   },
   {
-    title: "Line producing",
-    copy: "Already have a director? Keep the people you’ve booked. We’ll bid the work that’s left, hire the rest of the crew and manage the production budget.",
+    title: "Full production",
+    copy: "We cast the spot, find the locations and bring the crew together to film it. You’ll have a producer to call from the first bid through wrap.",
   },
 ];
 
 function Approach() {
   return <div className="approach wrap" id="approach">
-    {engagements.map(({ title, copy }, i) => {
+    {stages.map(({ title, copy }, i) => {
       const { key, alt } = stories[i];
       return <section key={key} aria-labelledby={key + "-scope"}>
         <div className="scope-picture" data-reveal>

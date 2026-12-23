@@ -121,7 +121,7 @@ export function Hero({ links, motion, children }) {
     <Header links={links} />
     {children ?? (isEdit
       ? <h1>Commercials <span>&amp; promos</span></h1>
-      : <h1>You bring the brief. <span>We’ll run the shoot.</span></h1>)}
+      : <h1>You bring the brief. <span>We’ll make the spot.</span></h1>)}
     <ScrollCue />
   </section>;
 }
