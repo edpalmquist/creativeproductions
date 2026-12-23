@@ -1,27 +1,66 @@
-// Rebuild both standalone pages using the web media already in site/.
+// Pre-render the three public URLs. Only selected web exports enter the deploy.
 import { build } from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
-import { films, stories, credits } from "../src/client/selection.js";
+import { copyFileSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
-const preview = "site";
-const read = path => readFileSync(path, "utf8");
-
-async function page() {
-  const { outputFiles } = await build({
-    entryPoints: ["src/main.jsx", "src/client/selection.css"], bundle: true, write: false, minify: true,
-    format: "iife", jsx: "automatic", target: "es2020", outdir: preview,
-    loader: { ".woff2": "dataurl", ".webp": "dataurl" },
-    define: { __CLIENT_REVIEW__: JSON.stringify({ films, stories, credits }), "process.env.NODE_ENV": '"production"' }
-  });
-  const text = suffix => outputFiles.find(file => file.path.endsWith(suffix)).text;
-  const css = [read("public/scroll/cues.css"), text("/main.css"), text("/selection.css")].join("\n");
-  return read("index.html")
-    .replace('<link rel="stylesheet" href="/scroll/cues.css" />', () => "<style>" + css + "</style>")
-    .replace('href="/favicon.svg"', 'href="./favicon.svg"')
-    .replace('href="/stills/coast.webp"', 'href="./images/opening.webp"')
-    .replace('<script type="module" src="/src/main.jsx"></script>', () =>
-      "<script>" + text(".js").replaceAll("</script", "<\\/script") + "</script>");
+const out = "dist/site";
+mkdirSync(out + "/images", { recursive: true });
+mkdirSync(out + "/licenses", { recursive: true });
+// Do not keep obsolete bundled scripts or styles after a local rebuild.
+for (const file of readdirSync(out)) {
+  if (/^(main|site)-[A-Z0-9]{8}\.(js|css)$/.test(file)) unlinkSync(out + "/" + file);
 }
-const html = await page();
-writeFileSync("site/index.html", html);
-writeFileSync("site/With grid.html", html.replace('<html lang="en"', '<html data-work="on" lang="en"'));
+
+const shared = { bundle: true, jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' } };
+await build({
+  ...shared, entryPoints: ["src/site/Site.jsx"], platform: "node", packages: "external",
+  format: "esm", outfile: "dist/render-site.mjs",
+});
+const { Site, gallery } = await import("../dist/render-site.mjs");
+const { metafile } = await build({
+  ...shared, entryPoints: ["src/site/main.js", "src/site/site.css"], outdir: out,
+  minify: true, target: "es2020", format: "esm", metafile: true,
+  loader: { ".woff2": "file" }, entryNames: "[name]-[hash]", assetNames: "[name]-[hash]",
+});
+const url = extension => "/" + basename(Object.keys(metafile.outputs).find(path => path.endsWith(extension)));
+
+for (const path of ["hero.mp4", "hero-portrait.mp4", "parallax.svg", "favicon.svg", "images/opening.webp",
+  "licenses/Barlow-Condensed.txt", "licenses/DM-Sans.txt", "licenses/React.txt"]) {
+  copyFileSync("site/" + path, out + "/" + path);
+}
+for (const [name] of gallery) copyFileSync(`public/stills/${name}.webp`, `${out}/images/${name}.webp`);
+
+const pages = {
+  home: ["Creative Productions — Commercial Film Production", "Commercials and promos for brands, agencies and networks. Watch the Creative Productions reel and request a bid."],
+  about: ["About — Creative Productions", "Get to know Creative Productions, a commercial production company working with brands, agencies and networks."],
+  contact: ["Contact — Creative Productions", "Request a bid for your next commercial or promo. Send Creative Productions your brief, timeline and budget."],
+};
+
+const year = String(new Date().getFullYear());
+for (const [page, [title, description]] of Object.entries(pages)) {
+  const dir = page === "home" ? out : out + "/" + page;
+  mkdirSync(dir, { recursive: true });
+  const markup = renderToStaticMarkup(createElement(Site, { page, year }));
+  writeFileSync(dir + "/index.html", `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#290f1f">
+    <meta name="robots" content="noindex, nofollow">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+    <link rel="stylesheet" href="https://use.typekit.net/ism4trt.css">
+    <link rel="stylesheet" href="${url(".css")}">
+    <script type="module" src="${url(".js")}"></script>
+  </head>
+  <body>
+    <div id="root" data-page="${page}">${markup}</div>
+  </body>
+</html>\n`);
+}
+console.log("Built Home, About and Contact in " + out);

@@ -1,0 +1,59 @@
+import { strict as assert } from "node:assert";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import test from "node:test";
+
+const out = "dist/site/";
+const page = name => readFileSync(out + name + "index.html", "utf8");
+const home = page("");
+const about = page("about/");
+const contact = page("contact/");
+
+test("only the three public pages and selected media are deployed", () => {
+  const files = readdirSync(out, { recursive: true });
+  assert.deepEqual(files.filter(f => f.endsWith(".html")).sort(),
+    ["about/index.html", "contact/index.html", "index.html"]);
+  assert.ok(!files.some(f => /marks\/|case-|grid|review|\.mov$/i.test(f)));
+  for (const html of [home, about, contact]) {
+    assert.equal((html.match(/<h1>/g) || []).length, 1);
+    assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
+    assert.match(html, /href="\/" aria-label="Creative Productions home"/);
+    assert.match(html, /href="\/about\/".*?>About<\/a>/);
+    assert.match(html, /href="\/contact\/".*?>Contact<\/a>/);
+    assert.doesNotMatch(html, /case studies|services|#work|#clients|#film|draft|line produc/i);
+    for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
+      assert.ok(existsSync(out + asset), asset);
+    }
+  }
+});
+
+test("the reel loads just one video source at runtime and the bid links share a destination", () => {
+  const video = home.match(/<video[^>]*>/)[0];
+  assert.match(video, /muted/);
+  assert.match(video, /loop/);
+  assert.match(video, /playsInline/);
+  assert.doesNotMatch(video, /controls|src=/);
+  assert.match(home, /You bring the brief, <span>we’ll make the spot\.<\/span>/);
+  for (const html of [about, home]) assert.match(html, /href="\/contact\/">Request a bid<\/a>/);
+  for (const html of [about, contact]) assert.doesNotMatch(html, /<video|opening\.webp/);
+  assert.match(about, /Behind the scenes/);
+  const strips = [...about.matchAll(/<div class="strip" aria-hidden="(true|false)">(.*?)<\/div>/g)];
+  assert.deepEqual(strips.map(s => s[1]), ["false", "true"]);
+  const sources = strip => [...strip[2].matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(sources(strips[0]).length, 3);
+  assert.deepEqual(sources(strips[0]), sources(strips[1]));
+  assert.ok(statSync(out + "hero-portrait.mp4").size < statSync(out + "hero.mp4").size);
+});
+
+test("Netlify can detect the real form in the initial HTML", () => {
+  assert.match(contact, /<form name="contact"[^>]*data-netlify="true"[^>]*method="POST"/);
+  for (const name of ["name", "email", "message"]) {
+    assert.match(contact, new RegExp('<(?:input|textarea) required=""[^>]*name="' + name + '"'));
+  }
+  assert.match(contact, /data-netlify-honeypot="bot-field"/);
+  assert.match(contact, /name="bot-field"/);
+  assert.equal(contact.match(/required=""/g).length, 3);
+  assert.match(contact, /type="submit">Send us a message/);
+  assert.doesNotMatch(home + about, /<form/);
+  const script = readFileSync(out + contact.match(/<script[^>]+src="\/([^"]+)"/)[1], "utf8");
+  assert.doesNotMatch(script, /draft|mailto:|#work/i);
+});

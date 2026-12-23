@@ -1,11 +1,11 @@
 # Creative Productions
 
-The complete reviewed website is in [site/](../site/). Netlify rebuilds the two pages from source and publishes only this folder, as configured in `netlify.toml`. Open `index.html` for the logo layout or `With grid.html` for the gallery. Both use the same silent 1080p reel.
+The Netlify site has three pages at `/`, `/about/` and `/contact/`. The logo links home. The homepage selects the full-width or portrait edit of the same silent reel.
 
-The form creates a local draft. Email delivery is not connected.
+The static Contact page includes a Netlify form named `contact`. Detection and notifications are managed in the Netlify dashboard. Without a detected form the page offers the direct email address. The address, About text and illustrative set photos are provisional.
 
 ## Editing
 
-Use Node.js 22.12 or newer and run `npm ci` from the repository root. Edit the React components in `src/` and the client selection in `src/client/`. Run `node scripts/build-site.mjs` to refresh both HTML files in `site/` with the existing web media. Keep the media alongside the HTML.
+Use Node.js 22.12 or newer and run `npm ci` from the repository root. Edit the React pages in [src/site/](../src/site/). The gallery list lives in `Site.jsx` and refers to files in `public/stills/`. Run `npm run dev` for a local build and preview. Run `npm run test:site` to rebuild and check the Netlify output.
 
-The original Vite development and build commands still produce the earlier design studies. Use `npm run build` before running `node --test tests/*.test.mjs` to check those as well.
+Netlify runs `node scripts/build-site.mjs` and publishes only `dist/site/`. The script copies selected web media from `site/` and `public/stills/`. The comparison assets stay out of the deployment. Use `npm run dev:studies` for the earlier Vite studies. To check everything, run `npm run build` followed by `node --test tests/*.test.mjs`.

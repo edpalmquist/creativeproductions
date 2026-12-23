@@ -1,85 +1,5 @@
-@font-face {
-  font-family: "Barlow Condensed";
-  font-weight: 400;
-  font-display: swap;
-  src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-400-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Barlow Condensed";
-  font-weight: 700;
-  font-display: swap;
-  src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "DM Sans";
-  font-weight: 100 1000;
-  font-display: swap;
-  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
-}
-:root {
-  --plum: #290f1f;
-  --subtle: rgb(255 255 255 / 83%);
-  --line: 1px solid rgb(255 255 255 / 43%);
-  --head: "obviously-condensed", "Barlow Condensed", "Arial Narrow", sans-serif;
-  --display: "obviously-narrow", "Barlow Condensed", "Arial Narrow", sans-serif;
-  --text: "aktiv-grotesk", "DM Sans", Arial, sans-serif;
-  --gutter: max(4.8cqw, (100cqw - 1300px) / 2);
-  --section-space: clamp(62px, 5.8cqw, 96px);
-  --ease: cubic-bezier(.19,.74,.21,1);
-  font: 400 clamp(16px, 1.25vw, 18px)/1.5 var(--text);
-  letter-spacing: -.012em;
-  color: white;
-  background: var(--plum);
-  color-scheme: dark;
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-}
-:root[data-tone="violet"] { --plum: #24142f }
-:root[data-tone="wine"] { --plum: #27121b }
-:root[data-type="condensed"] { --display: "obviously-condensed", "Barlow Condensed", "Arial Narrow", sans-serif }
-* { box-sizing: border-box }
-body, h1, h2, h3, p, ul, blockquote, dialog { margin: 0 }
-main { background: #000; overflow-x: clip; container-type: inline-size }
-html:has(dialog[open]) { overflow: hidden }
-a { color: inherit; text-decoration: none }
-button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; padding: 0; border: none; background: transparent }
-button { cursor: pointer; text-align: inherit }
-button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
-:focus-visible { outline: 2px solid white; outline-offset: 5px }
-img, video { display: block; max-width: 100%; height: auto }
-[hidden] { display: none !important }
-.sr-only, .motion-toggle:not(:focus-visible) {
-  position: absolute; clip-path: inset(50%); width: 1px; height: 1px;
-  padding: 0; overflow: hidden; white-space: nowrap;
-}
-::selection { background: #fff; color: var(--plum) }
-h1, h2, .review h3 {
-  font-family: var(--display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -.022em;
-  line-height: 1.04;
-  margin-left: -.022em;
-}
-h2, .review h3 { font-size: clamp(44px, 4.1vw, 56px) }
-.wrap { width: calc(100% - 2 * var(--gutter)); margin-inline: auto }
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: .78em 1.46em;
-  border-radius: 4px;
-  border: 1px solid white;
-  background: white;
-  color: var(--plum);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: .005em;
-  line-height: 1.1;
-  transition: background .25s, color .25s;
-}
-.button:is(:hover,:focus-visible) { background: var(--plum); color: white }
+@import "./common.css";
+
 /* Only move children inside stationary reveal boundaries. Never delay focus. */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] > :not(dialog) {
@@ -143,43 +63,7 @@ h2, .review h3 { font-size: clamp(44px, 4.1vw, 56px) }
   position: absolute; top: clamp(56px, 11cqw, 112px); left: var(--gutter);
   z-index: 2; padding: .65em 1em; background: var(--plum);
 }
-header, .menu-bar { display: flex; align-items: center; justify-content: space-between }
-header { position: absolute; inset: clamp(20px, 2.8cqw, 45px) var(--gutter) auto }
-.brand { width: clamp(190px, 19cqw, 272px); height: auto; filter: drop-shadow(0 1px 4px #0004) }
-.brand.marquee { width: clamp(155px, 14vw, 182px) }
-.brand:is(.scope,.open,.beam,.exposure) { width: clamp(177px, 16.25vw, 211px) }
-header nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.1cqw, 29px);
-  font: 400 clamp(16px, 1.45cqw, 18px)/1.1 var(--display);
-  text-transform: uppercase;
-  letter-spacing: .045em;
-  white-space: nowrap;
-}
-header.bold-menu nav { font-weight: 700 }
-.copy { font-size: 15px; letter-spacing: 0 }
-header nav a, .copy {
-  padding-block: .65em;
-  position: relative;
-  text-shadow: 0 1px 5px #0009;
-}
-header nav a::after, .copy::after {
-  position: absolute;
-  bottom: .52em;
-  left: 0;
-  content: "";
-  border-bottom: 1px solid;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .42s var(--ease);
-}
-header nav a::after { bottom: .36em; border-width: 2px; transform: skewX(-20deg) scaleX(0) }
-header nav a:is(:hover,:focus-visible)::after { transform: skewX(-20deg) scaleX(1) }
-.copy:hover::after { transform: scaleX(1) }
 .open-menu { display: none }
-@keyframes appear { from { opacity: 0; transform: translateY(8px) } }
 h1 {
   font: 700 min(7.4cqw, 118px, 17svh)/.94 var(--head);
   letter-spacing: -.024em;
@@ -305,7 +189,6 @@ dialog { border: 0; padding: 0; color: white; background: var(--plum); max-width
 dialog::backdrop { background: rgb(12 4 10 / .95) }
 .icon, .open-menu { height: 48px; width: 48px; place-items: center }
 .icon { display: grid }
-.review h3 { font-size: clamp(31px, 3vw, 60px); margin-top: 5px }
 #testimonials { background: #181518 }
 .quotes {
   display: grid;
@@ -388,33 +271,6 @@ dialog::backdrop { background: rgb(12 4 10 / .95) }
 .contact-panel a { overflow-wrap: anywhere; color: white; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: #fff9 }
 .contact-panel > p span { display: block }
 .contact-panel a:is(:hover, :focus-visible) { text-decoration-color: white }
-.inquiry { min-width: 0 }
-.inquiry form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4em 6% }
-.inquiry label { display: block; position: relative; min-width: 0 }
-.inquiry label:has(:is(input,textarea):not(:placeholder-shown)) .sr-only {
-  clip-path: none; width: auto; height: auto; bottom: calc(100% - 4px); left: 0;
-  color: var(--subtle); font-size: 12px; line-height: 1.2;
-}
-.inquiry small { grid-column: 1/-1; margin-top: -.6em; font-size: 13px; color: var(--subtle) }
-.review h3:focus { outline: 0 }
-.inquiry label:last-of-type { grid-column: 1 / -1 }
-.inquiry :is(input,textarea) {
-  width: 100%;
-  padding: .64em 0;
-  border-radius: 0;
-  border-bottom: var(--line);
-  display: block;
-  outline: 0;
-  resize: none;
-}
-.inquiry :is(input,textarea):focus { border-color: white; box-shadow: 0 1px white }
-.inquiry ::placeholder { color: var(--subtle); opacity: 1 }
-.inquiry button { justify-self: start }
-.inquiry form button { grid-column: 1/-1; width: 100%; min-height: 48px; margin-top: .42em }
-.review > * + * { margin-top: 1em }
-.review blockquote { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40svh; overflow: auto; padding-block: 1em; border-block: var(--line) }
-.review > div { display: flex; gap: 1.35em; flex-wrap: wrap }
-.review span { display: block }
 @media (max-width: 1100px) {
   .services { column-gap: 3% }
   .services p { font-size: 15px }

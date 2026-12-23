@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && node scripts/prepare-sites-build.mjs && node scripts/offline.mjs",
-    "preview": "vite preview",
+    "dev": "node scripts/build-site.mjs && vite preview --outDir dist/site",
+    "dev:studies": "vite",
+    "build": "vite build && node scripts/prepare-sites-build.mjs && node scripts/offline.mjs && node scripts/build-site.mjs",
+    "preview": "vite preview --outDir dist/site",
+    "test:site": "node scripts/build-site.mjs && node --test tests/site.test.mjs",
     "test:sites": "node --test tests/sites-worker.test.mjs"
   },
   "dependencies": {

@@ -1,3 +1,8 @@
 [build]
   command = "node scripts/build-site.mjs"
-  publish = "site"
+  publish = "dist/site"
+
+[[redirects]]
+  from = "/With%20grid.html"
+  to = "/"
+  status = 301

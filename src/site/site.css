@@ -1,0 +1,199 @@
+@import "../common.css";
+
+:root {
+  --gutter: max(4.8vw, (100% - 1300px) / 2);
+  --edge: clamp(24px, 3vw, 46px);
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+}
+header {
+  position: static;
+  margin-inline: var(--gutter);
+  padding-top: max(var(--edge), env(safe-area-inset-top));
+}
+header nav { gap: clamp(24px, 3vw, 42px) }
+header nav a { display: grid; min-height: 44px; align-items: center }
+header nav a[aria-current]::after { transform: skewX(-20deg) scaleX(1) }
+main { background: none; container-type: normal; overflow: visible }
+footer {
+  padding-inline: var(--gutter);
+  padding-block: 22px max(22px, env(safe-area-inset-bottom));
+  background: #000;
+  color: var(--subtle);
+  line-height: 1.2;
+}
+footer small { font-size: 12px; letter-spacing: .005em }
+h1 {
+  font-size: clamp(62px, 6.25vw, 94px);
+  letter-spacing: -.025em;
+  line-height: 1.03;
+}
+.button { min-height: 48px; padding-inline: 1.85em }
+p { line-height: 1.48; text-wrap: pretty }
+
+/* Keep the entire first viewport for the reel, including the transparent header. */
+[data-page="home"] header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+}
+.opening {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--edge) + 72px) var(--gutter) clamp(52px, 8dvh, 102px);
+  background: #110c0f;
+}
+.film, .film img, .film video, .film::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.film { z-index: -1; overflow: hidden }
+.film video { opacity: 0 }
+.film .playing { opacity: 1 }
+.film::after {
+  content: "";
+  background:
+    linear-gradient(180deg, #000a, #0005 14%, transparent 32%, transparent 51%, #0009),
+    radial-gradient(ellipse 66% 58% at 17% 88%, #130408a6, transparent);
+}
+.headline h1 {
+  font: 700 min(7.4vw, 118px, 13svh)/.94 var(--head);
+  letter-spacing: -.024em;
+  text-shadow: 0 2px 16px #0002;
+}
+.headline span { font-weight: 400; display: block }
+.headline .button { margin-top: clamp(22px, 3.25svh, 36px) }
+.motion-toggle {
+  position: absolute;
+  top: 16%;
+  padding: .65em 1em;
+  background: var(--plum);
+  z-index: 1;
+}
+
+/* The strip sits at the foot of the page. Only the artwork reaches the edges. */
+.about { flex: 1; display: flex; flex-direction: column }
+.introduction {
+  margin-inline: var(--gutter);
+  padding-block: clamp(30px, 4svh, 58px) clamp(36px, 5svh, 68px);
+  text-align: center;
+}
+.introduction p {
+  max-width: 31em;
+  margin: 1em auto 1.35em;
+  font-size: clamp(19px, 1.68vw, 26px);
+  text-wrap: balance;
+}
+.gallery {
+  --gap: clamp(7px, .82vw, 15px);
+  flex: 1;
+  min-height: max(310px, 27vw);
+  position: relative;
+  overflow: hidden;
+}
+/* The trailing gap is part of each copy, so the loop has no jump or hold. */
+.ticker {
+  display: flex;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max-content;
+  animation: pass 48s linear infinite;
+}
+.strip { display: flex; gap: var(--gap); padding-right: var(--gap) }
+.strip img { flex: none; width: max(42vw, 420px); height: 100%; object-fit: cover }
+.strip img:last-child { object-position: left center }
+@keyframes pass { to { transform: translateX(-50%) } }
+
+/* Contact */
+.bid {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr;
+  gap: 7%;
+  align-items: start;
+  margin: auto var(--gutter);
+  padding-block: clamp(58px, 10svh, 130px);
+}
+.bid h1 { font-size: clamp(50px, 6.65vw, 94px) }
+.bid p {
+  max-width: 23em;
+  margin-block: 1.25em;
+  font-size: clamp(18px, 1.45vw, 22px);
+}
+.email {
+  overflow-wrap: anywhere;
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #fff8;
+  text-underline-offset: .25em;
+}
+.email:is(:hover, :focus-visible) { text-decoration-color: white }
+.inquiry form { grid-template-columns: minmax(0, 1fr); gap: 1.4em }
+.inquiry textarea { min-height: 7em }
+.inquiry button { text-align: center }
+.inquiry button:disabled { cursor: progress; opacity: .75 }
+.response:empty { margin: 0 }
+.response:not(:empty) { max-width: 35em; font-size: 1rem }
+
+@media (max-aspect-ratio: 2/3) {
+  .film img { object-position: 71% center }
+}
+@media (orientation: portrait) {
+  .headline h1 { font-size: min(10vw, 112px) }
+}
+@media (max-width: 760px) {
+  :root { --gutter: clamp(18px, 5.5vw, 40px); --edge: clamp(16px, 4.5vw, 32px) }
+  .brand { width: clamp(130px, 41vw, 218px) }
+  header nav { gap: clamp(14px, 4vw, 24px); font-size: clamp(14px, 4vw, 17px) }
+  footer { padding-block: 18px max(18px, env(safe-area-inset-bottom)) }
+  .opening { padding-bottom: max(8dvh, 48px) }
+  .headline h1 { font-size: min(12.1vw, 11.5svh, 78px) }
+  .film::after {
+    background: linear-gradient(#000b, #0003 18%, transparent 35%, transparent 48%, #000b),
+      radial-gradient(ellipse 100% 47% at 15% 87%, #0e0309a1, transparent);
+  }
+  .introduction { padding-block: clamp(28px, 4svh, 47px) clamp(34px, 4.5svh, 56px) }
+  .gallery { min-height: clamp(255px, 68vw, 400px) }
+  .strip img { width: 91vw }
+  .ticker { animation-duration: 39s }
+  .bid { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-block: clamp(46px, 7svh, 76px) }
+  .bid h1 { font-size: min(15.6vw, 68px) }
+  .bid p { margin-block: 1em; max-width: 32em }
+  .bid .inquiry form { gap: 1.2em }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  :root { --edge: 12px }
+  .brand { max-width: 176px }
+  .opening { padding-block: 68px max(7dvh, env(safe-area-inset-bottom)) }
+  .headline h1 { font-size: min(8.2vw, 12.5svh) }
+  .headline .button { min-height: 42px; font-size: 15px; margin-top: 16px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .headline, .introduction, .bid { animation: appear .55s var(--ease) both }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  *, *::after, *::before { transition: none !important }
+  .motion-toggle { display: none }
+  .ticker { animation: none; position: static; width: 100% }
+  .strip[aria-hidden="true"] { display: none }
+  .strip { width: 100%; padding-right: 0; flex-wrap: wrap }
+  .strip img { flex: 1 1 30%; min-width: min(100%, 250px); height: auto; aspect-ratio: 3/2 }
+  .gallery { min-height: auto; flex: none }
+  .about { justify-content: space-between }
+}
