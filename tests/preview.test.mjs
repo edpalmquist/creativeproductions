@@ -56,7 +56,7 @@ test('desktop and mobile navigation link to every section in homepage order', ()
   assert.doesNotMatch(hero, /commercials|promos/i);
   assert.match(hero, /<a\b[^>]*href="#intro"[^>]*>\s*<span\b[^>]*data-cue="mouse"/);
   assert.doesNotMatch(hero, /<p\b|<br\b|<canvas\b|\bcontrols=|portrait\.webp/);
-  assert.match(intro, /<p>We produce commercials and promos for brands, agencies and networks\.<\/p>/);
+  assert.match(intro, /<p>We produce commercials and promos for brands, agencies and networks\. [^<]+double take[^<]+stunt[^<]+\.<\/p>/);
   assert.match(intro, /href="#bid">Request a bid/);
   assert.equal(scope.match(/<svg\b/g)?.length, services.length);
   const titles = [...scope.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)].map(m => m[1].replaceAll('&amp;', '&'));
@@ -123,7 +123,8 @@ test('both client layouts link the bid button to the bid heading and omit the pr
     const page = renderHomepage(query, {}, { films, stories, credits });
     assert.match(page, /<a class="button bid-button" href="#bid">Request a bid<\/a>/);
     assert.match(page, /id="bid"[^>]*><h2 id="contact-title">Request a bid<\/h2>/);
-    assert.match(page, /<small>© \d{4} Creative Productions<\/small>/);
+    assert.equal(page.match(/© \d{4} Creative Productions/g)?.length, 1);
+    assert.match(page, /<\/form>.*<small>© \d{4} Creative Productions<\/small><\/section>/s);
     assert.doesNotMatch(page, /preview-note|Featured films reflect|This preview creates a draft|No email will be sent/);
     assert.match(page, /type="submit">Send us a message<\/button>/);
   }

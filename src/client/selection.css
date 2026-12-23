@@ -10,11 +10,6 @@
 .intro .bid-button:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--plum) 82%, white);
 }
-/* Raise lightness on white paper, retaining the hue of the bid panel. */
-.story-copy h2 {
-  color: #5e2247;
-  color: hsl(from var(--plum) h s 25%);
-}
 
 /* Keep the stage lighting and use the bid panel's plum for the image hue. */
 #clients {

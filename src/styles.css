@@ -100,7 +100,6 @@ h2, .review h3 { font-size: clamp(44px, 4.1vw, 56px) }
   .services [data-reveal]:nth-child(even) { --delay: 65ms }
   .on-location { --enter: scale(1.08) }
   .on-location > img { transition-duration: .72s, 1.35s }
-  .on-location small { --enter: none; --delay: 100ms }
   .contact h2 { --enter: translateX(14px) }
   .inquiry { --delay: 90ms }
 }
@@ -364,9 +363,11 @@ dialog::backdrop { background: rgb(12 4 10 / .95) }
 .contact { position: relative; margin-top: -1px }
 .on-location { position: relative; overflow: hidden; min-height: min(30vw, 640px) }
 .on-location img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 46% 52% }
-.on-location small {
-  position: absolute;
-  inset: auto 0 0;
+/* Keep one credit after the form. On wide screens it shares the photo's cell. */
+.on-location, .contact > small { grid-area: 1 / 1 }
+.contact > small {
+  align-self: end;
+  z-index: 1;
   padding: 70px 16px clamp(22px, 2.3vw, 40px) var(--gutter);
   font-size: 13px;
   background: linear-gradient(transparent, rgb(0 0 0 / .68));
@@ -458,8 +459,16 @@ dialog::backdrop { background: rgb(12 4 10 / .95) }
   .services svg { margin-bottom: 20px }
   .contact { grid-template-columns: minmax(0, 1fr) }
   .on-location { aspect-ratio: 1.73 }
-  .on-location small { font-size: 12px; padding: 50px var(--gutter) 18px }
-  .contact-panel { max-width: none; margin-inline: var(--gutter); padding-block: 42px max(50px, env(safe-area-inset-bottom)) }
+  .contact > small {
+    grid-area: auto;
+    color: var(--subtle);
+    font-size: 12px;
+    padding: 0 var(--gutter) max(26px, env(safe-area-inset-bottom));
+    text-align: center;
+    background: none;
+    text-shadow: none;
+  }
+  .contact-panel { max-width: none; margin-inline: var(--gutter); padding-block: 42px 36px }
   .contact-panel h2 { font-size: 42px }
   .contact-panel > p { margin-block: 1em 1.2em }
   .quotes { padding-block: 48px 25px; grid-template-columns: 1fr 1fr; gap: 10px 16px }

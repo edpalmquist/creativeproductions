@@ -42,7 +42,7 @@ function Services() {
 
 function Intro() {
   return <section className="intro" id="intro" aria-label="About Creative Productions" data-reveal>
-    <p>We produce commercials and promos for brands, agencies and networks.</p>
+    <p>We produce commercials and promos for brands, agencies and networks. A perfectly timed double take can make a spot just as memorable as a full-scale stunt. We love shooting both.</p>
     <a className={review ? "button bid-button" : "text-link"} href="#bid">Request a bid</a>
   </section>;
 }
@@ -65,7 +65,6 @@ function Contact() {
     <div className="on-location" data-reveal>
       <img src={review ? "./images/company.webp" : "/stills/company.webp"} alt="A film crew lines up a car shot on a mountain road at sunset."
         width="1536" height="1024" loading="lazy" />
-      <small>© {new Date().getFullYear()} Creative Productions</small>
     </div>
     <div className="contact-panel" id="bid" tabIndex={-1} data-reveal>
       <h2 className={isProduction ? "ts-title" : undefined} id="contact-title">{review ? "Request a bid" : "Get in touch"}</h2>
@@ -74,6 +73,7 @@ function Contact() {
         : <p>Send your brief to <a href={"mailto:" + email}>{email}</a> <span>or tell us what you have in mind below.</span></p>}
       <InquiryForm />
     </div>
+    <small>© {new Date().getFullYear()} Creative Productions</small>
   </section>;
 }
 
