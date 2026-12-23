@@ -2,7 +2,9 @@
 
 The Netlify site has three pages at `/`, `/about/` and `/contact/`. The logo links home. The homepage selects the full-width or portrait edit of the same silent reel.
 
-The static Contact page includes a Netlify form named `contact`. Detection and notifications are managed in the Netlify dashboard. Without a detected form the page offers the direct email address. The address, About text and illustrative set photos are provisional.
+The static Contact page includes a Netlify form named `contact`. Detection and notifications are managed in the Netlify dashboard. Without a detected form the page offers the provisional email address.
+
+The About gallery mixes frames from the supplied reel with AI-generated illustrations of life on a set. Only files named `reel-*` are actual campaign stills. Keep the source labels accurate when adding or replacing images.
 
 ## Editing
 

@@ -1,11 +1,20 @@
 const email = "info@creativeproductions.com";
 const pages = { about: "About", contact: "Contact" };
 
-// Layout studies only. Replace this set together when the client's BTS stills arrive.
+// Frames from the fourth cut alternate with illustrative scenes. The last
+// value is the horizontal focus point for narrow crops.
 export const gallery = [
-  ["good-boy-set", "A trainer holds a rubber duck just above the camera to catch a puppy’s eye."],
-  ["company", "A crew lines up a car shot on a desert road at sunset."],
-  ["stage", "A camera on a soundstage beneath the studio lights."],
+  ["bts-mascot", "Two crew members crack up as a teammate in a bird mascot head spreads his arms.", 23],
+  ["reel-landing", "A man in a suit lands in a cloud of dust on a warehouse floor.", 44],
+  ["bts-props", "A prop builder sets a red car on a miniature street lined with pastel storefronts.", 79],
+  ["company", "A crew lines up a car shot on a desert road at sunset.", 48],
+  ["reel-reaction", "A football fan in a black jersey lets out a yell.", 50],
+  ["bts-citrus", "A food stylist uses tweezers to arrange citrus leaves on a bright yellow tabletop.", 65],
+  ["bts-reverse-stage", "A beam cuts across the soundstage as the crew sets up a large light.", 94],
+  ["reel-gator", "An alligator with its jaws wide open makes a run across a lawn.", 83],
+  ["bts-diner", "An actor and a crew member share a laugh in a red diner booth.", 52],
+  ["reel-jump", "A stunt performer leaps in front of a shower of sparks.", 50],
+  ["good-boy-set", "A trainer holds a rubber duck to catch a puppy’s eye during a bubble bath.", 47],
 ];
 
 function Header({ page }) {
@@ -46,12 +55,16 @@ function About() {
       <p>We produce commercials and promos for brands, agencies and networks. A perfectly timed double take can make a spot just as memorable as a full-scale stunt. We love shooting both.</p>
       <BidLink />
     </div>
-    <section className="gallery" aria-label="Behind the scenes · illustrative images">
-      <div className="ticker">
+    <section className="gallery" aria-label="Behind the scenes and on screen">
+      <div className="ticker" style={{ "--frames": gallery.length }}>
         {[false, true].map(duplicate =>
           <div className="strip" key={String(duplicate)} aria-hidden={duplicate}>
-            {gallery.map(([name, alt]) =>
-              <img key={name} src={`/images/${name}.webp`} alt={duplicate ? "" : alt} />
+            {gallery.map(([name, alt, focus]) =>
+              <figure key={name}>
+                <img src={`/images/${name}.webp`} alt={duplicate ? "" : alt}
+                  style={{ objectPosition: `${focus}% center` }} />
+                <figcaption>{name.startsWith("reel-") ? "Reel still" : "Set illustration"}</figcaption>
+              </figure>
             )}
           </div>
         )}

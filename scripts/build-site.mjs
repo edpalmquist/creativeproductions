@@ -30,7 +30,13 @@ for (const path of ["hero.mp4", "hero-portrait.mp4", "parallax.svg", "favicon.sv
   "licenses/Barlow-Condensed.txt", "licenses/DM-Sans.txt", "licenses/React.txt"]) {
   copyFileSync("site/" + path, out + "/" + path);
 }
-for (const [name] of gallery) copyFileSync(`public/stills/${name}.webp`, `${out}/images/${name}.webp`);
+const stills = gallery.map(([name]) => name + ".webp");
+for (const file of readdirSync(out + "/images")) {
+  if (file.endsWith(".webp") && file !== "opening.webp" && !stills.includes(file)) {
+    unlinkSync(out + "/images/" + file);
+  }
+}
+for (const file of stills) copyFileSync(`public/stills/${file}`, `${out}/images/${file}`);
 
 const pages = {
   home: ["Creative Productions — Commercial Film Production", "Commercials and promos for brands, agencies and networks. Watch the Creative Productions reel and request a bid."],

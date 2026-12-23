@@ -112,11 +112,19 @@ p { line-height: 1.48; text-wrap: pretty }
   position: absolute;
   inset: 0 auto 0 0;
   width: max-content;
-  animation: pass 48s linear infinite;
+  animation: pass calc(var(--frames) * 12s) linear infinite;
 }
 .strip { display: flex; gap: var(--gap); padding-right: var(--gap) }
-.strip img { flex: none; width: max(42vw, 420px); height: 100%; object-fit: cover }
-.strip img:last-child { object-position: left center }
+.strip figure { flex: none; margin: 0; position: relative; width: max(42vw, 420px) }
+.strip img { width: 100%; height: 100%; object-fit: cover }
+.strip figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 40px 16px 12px;
+  background: linear-gradient(transparent, #0009);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
 @keyframes pass { to { transform: translateX(-50%) } }
 
 /* Contact */
@@ -169,8 +177,8 @@ p { line-height: 1.48; text-wrap: pretty }
   }
   .introduction { padding-block: clamp(28px, 4svh, 47px) clamp(34px, 4.5svh, 56px) }
   .gallery { min-height: clamp(255px, 68vw, 400px) }
-  .strip img { width: 91vw }
-  .ticker { animation-duration: 39s }
+  .strip figure { width: 91vw }
+  .ticker { animation-duration: calc(var(--frames) * 10s) }
   .bid { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-block: clamp(46px, 7svh, 76px) }
   .bid h1 { font-size: min(15.6vw, 68px) }
   .bid p { margin-block: 1em; max-width: 32em }
@@ -193,7 +201,8 @@ p { line-height: 1.48; text-wrap: pretty }
   .ticker { animation: none; position: static; width: 100% }
   .strip[aria-hidden="true"] { display: none }
   .strip { width: 100%; padding-right: 0; flex-wrap: wrap }
-  .strip img { flex: 1 1 30%; min-width: min(100%, 250px); height: auto; aspect-ratio: 3/2 }
+  .strip figure { flex: 1 1 30%; min-width: min(100%, 250px); aspect-ratio: 3/2 }
+  .strip img { position: absolute; inset: 0 }
   .gallery { min-height: auto; flex: none }
   .about { justify-content: space-between }
 }

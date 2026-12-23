@@ -35,13 +35,26 @@ test("the reel loads just one video source at runtime and the bid links share a 
   assert.match(home, /You bring the brief, <span>we’ll make the spot\.<\/span>/);
   for (const html of [about, home]) assert.match(html, /href="\/contact\/">Request a bid<\/a>/);
   for (const html of [about, contact]) assert.doesNotMatch(html, /<video|opening\.webp/);
+  assert.ok(statSync(out + "hero-portrait.mp4").size < statSync(out + "hero.mp4").size);
+});
+
+test("About loops one mixed sequence with distinct reel and illustrative credits", () => {
   assert.match(about, /Behind the scenes/);
   const strips = [...about.matchAll(/<div class="strip" aria-hidden="(true|false)">(.*?)<\/div>/g)];
   assert.deepEqual(strips.map(s => s[1]), ["false", "true"]);
   const sources = strip => [...strip[2].matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(sources(strips[0]).length, 3);
-  assert.deepEqual(sources(strips[0]), sources(strips[1]));
-  assert.ok(statSync(out + "hero-portrait.mp4").size < statSync(out + "hero.mp4").size);
+  const frames = sources(strips[0]);
+  assert.equal(new Set(frames).size, 11);
+  assert.equal(frames.length, 11);
+  assert.deepEqual(frames, sources(strips[1]));
+  assert.deepEqual(frames.map(url => url.startsWith("/images/reel-") ? "Reel still" : "Set illustration"),
+    [...strips[0][2].matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map(match => match[1]));
+  assert.equal(frames.filter(path => path.includes("/reel-")).length, 4);
+  assert.deepEqual(readdirSync(out + "images").sort(),
+    ["opening.webp", ...frames.map(path => path.slice("/images/".length))].sort());
+  assert.match(about, new RegExp("--frames:" + frames.length));
+  assert.doesNotMatch(strips[0][2], /alt=""/);
+  assert.doesNotMatch(strips[1][2], /alt="[^"]/);
 });
 
 test("Netlify can detect the real form in the initial HTML", () => {
