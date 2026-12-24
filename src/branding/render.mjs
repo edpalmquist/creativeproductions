@@ -81,6 +81,7 @@ function page(m3, lettering, fonts, assets) {
   <header class="cover">
     <h1>
       <span class="sr">Creative Productions — Visual identity</span>
+      ${artwork("logo")}
       ${artwork("mark")}
       ${artwork("lettering")}
     </h1>
