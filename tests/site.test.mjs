@@ -8,10 +8,10 @@ const home = page("");
 const about = page("about/");
 const contact = page("contact/");
 
-test("only the three public pages and selected media are deployed", () => {
+test("the three main pages, unlinked logo review and selected media are deployed", () => {
   const files = readdirSync(out, { recursive: true });
   assert.deepEqual(files.filter(f => f.endsWith(".html")).sort(),
-    ["about/index.html", "contact/index.html", "index.html"]);
+    ["about/index.html", "contact/index.html", "index.html", "logo/index.html"]);
   assert.ok(!files.some(f => /marks\/|case-|grid|review|\.mov$/i.test(f)));
   for (const html of [home, about, contact]) {
     assert.equal((html.match(/<h1>/g) || []).length, 1);
@@ -19,10 +19,29 @@ test("only the three public pages and selected media are deployed", () => {
     assert.match(html, /href="\/" aria-label="Creative Productions home"/);
     assert.match(html, /href="\/about\/".*?>About<\/a>/);
     assert.match(html, /href="\/contact\/".*?>Contact<\/a>/);
+    assert.doesNotMatch(html, /href="\/logo/);
     assert.doesNotMatch(html, /case studies|services|#work|#clients|#film|draft|line produc/i);
     for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
       assert.ok(existsSync(out + asset), asset);
     }
+  }
+});
+
+test("the logo route contains the current board and reuses the site assets", () => {
+  const logo = page("logo/");
+  assert.match(logo, /name="robots" content="noindex,nofollow"/);
+  assert.deepEqual(readdirSync(out + "logo"), ["index.html"]);
+  assert.doesNotMatch(logo, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b/);
+  const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.equal(review.round, "06");
+  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["H1","H2","H3","J1","J2","J3"]);
+  assert.deepEqual(review.originals.map(i => i.id), ["01", "E1"]);
+  assert.ok(readFileSync(out + "parallax.svg", "utf8").includes(review.lettering));
+  assert.match(review.home, /class="brand"/);
+  assert.match(review.home, /<video /);
+  assert.doesNotMatch(review.home, /<script|<form/);
+  for (const [, asset] of (logo + review.home).matchAll(/(?:href=|src=|url\()"\/([^"]+)"/g)) {
+    assert.ok(existsSync(out + asset), asset);
   }
 });
 

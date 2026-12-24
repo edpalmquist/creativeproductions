@@ -1,0 +1,36 @@
+.bench{display:grid;grid-column:1/-1;grid-template-columns:1.2fr 1fr;min-height:min(65svh,790px);border-bottom:1px solid var(--line)}
+.result{display:grid;grid-template-rows:1fr auto;min-width:0}
+.result .artwork{min-height:0;padding-top:3svh;gap:5svh}
+.result .symbol{width:min(50%,30svh,320px)}
+.result .logo{width:min(79%,54svh,480px)}
+.sliders{border-left:1px solid var(--line);padding:clamp(22px,3svh,50px) clamp(20px,4.2vw,86px);display:flex;justify-content:center;flex-direction:column;gap:clamp(9px,1.85svh,33px)}
+.slidertitle{display:flex;align-items:center;justify-content:space-between}
+.slidertitle h2{font-size:1.45em;letter-spacing:-.04em}
+.slidertitle button,.sliders p,.sliders output{font-size:.93em;color:var(--mute)}
+.sliders label{display:grid;grid-template-columns:1fr auto;align-items:center}
+.sliders output{font-family:var(--mono)}
+.sliders input{cursor:pointer;grid-column:1/-1;accent-color:var(--ink);background:none;appearance:none;height:24px;width:100%;margin:1px 0 0}
+.sliders input::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+.sliders input::-webkit-slider-thumb{appearance:none;background:var(--ink);width:14px;height:14px;border-radius:50%;margin-top:-6px}
+.sliders input::-moz-range-track{height:2px;background:var(--line)}
+.sliders input::-moz-range-thumb{background:var(--ink);width:14px;height:14px;border:0;border-radius:50%}
+.sliders input:focus-visible{outline:1px solid var(--mute);outline-offset:2px}
+#gallery.overview .quick{min-height:clamp(119px,21.5svh,256px)}
+#gallery.overview .quick>.symbol{width:min(34%,14.4svh,158px)}
+#edit{gap:.42em}
+@media(max-width:760px){
+ .bench{grid-template-columns:1fr;min-height:0}
+ .result .artwork{padding:25px 0 15px;gap:22px}
+ .result .symbol{width:min(41%,17svh)}
+ .result .logo{width:min(74%,305px)}
+ .result .tilefoot{min-height:56px}
+ .sliders{border:none;border-top:1px solid var(--line);padding:10px 3vw 24px;gap:6px}
+ .sliders label{font-size:14px}
+ .sliders input{height:24px}
+ .sliders input::-webkit-slider-thumb{width:17px;height:17px;margin-top:-7.5px}
+ .sliders p{margin-top:8px}
+ .diagram .letter{align-self:center}
+ #gallery.overview .quick{min-height:103px}
+ #gallery.overview .quick>.symbol{width:77px}
+ main footer .edition:after{content:"Parallax / 05"}
+}

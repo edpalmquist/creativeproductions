@@ -1,0 +1,25 @@
+#gallery.overview .quick{min-height:clamp(165px,32svh,365px)}
+#gallery.overview .quick>.symbol{width:min(38%,18svh,183px)}
+.motion .demo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5svh;padding-block:4svh}
+.motion .piece{width:min(47%,34svh,365px)}
+.motion .combined{width:min(80%,49svh,440px)}
+.motion .sliders{gap:2svh}
+.motion svg:not(.icon){width:100%}
+.motion input{flex:none}
+.motion .slidertitle button{color:var(--ink)}
+.stages button{display:grid;grid-template-columns:2em 4em 1fr;width:100%;text-align:left;align-items:baseline;gap:1em;color:var(--mute);padding:1.35em 0;border-top:1px solid var(--line)}
+.stages small{font:400 .86em var(--mono)}
+.stages span:last-child{font-weight:420;text-wrap:pretty}
+.stages [aria-pressed=true]{color:var(--ink)}
+.stages [aria-pressed=true] span:first-of-type{text-decoration:underline;text-underline-offset:5px}
+.motion .to-study{align-self:flex-start}
+@media(max-width:760px){
+ .motion .demo{gap:22px;padding:26px 0}
+ .motion .piece{width:min(46%,19svh)}
+ .motion .combined{width:min(72%,296px)}
+ .motion .sliders{gap:4px}
+ .stages button{grid-template-columns:1.6em 4.1em 1fr;gap:.72em;padding:.85em 0}
+ #gallery.overview .quick{min-height:109px}
+ #gallery.overview .quick>.symbol{width:87px}
+ nav button{font-size:clamp(12px,3.47vw,18px)}
+}

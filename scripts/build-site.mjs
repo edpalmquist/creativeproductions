@@ -1,9 +1,11 @@
-// Pre-render the three public URLs. Only selected web exports enter the deploy.
+// Pre-render the three main pages and the unlinked logo review.
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { renderBoard } from "../src/identity/parallax/render.mjs";
+import { catalog } from "../src/identity/parallax/weave.mjs";
 
 const out = "dist/site";
 mkdirSync(out + "/images", { recursive: true });
@@ -69,4 +71,14 @@ for (const [page, [title, description]] of Object.entries(pages)) {
   </body>
 </html>\n`);
 }
-console.log("Built Home, About and Contact in " + out);
+
+// The board controls its own reel preview. Keep the original page styling,
+// but let the board start the video only when someone opens the preview.
+const reelFrame = readFileSync(out + "/index.html", "utf8")
+  .replace(/<script [^>]*><\/script>/, "")
+  .replace(/<link [^>]*href="https:\/\/use\.typekit\.net[^"]*"[^>]*>/g, "")
+  .replace("</head>", "<style>html,body{overflow:hidden}</style></head>");
+const font = Object.keys(metafile.outputs).find(path => basename(path).startsWith("dm-sans-latin-wght-"));
+mkdirSync(out + "/logo", { recursive: true });
+writeFileSync(out + "/logo/index.html", renderBoard(catalog, reelFrame, "/" + basename(font)));
+console.log("Built Home, About, Contact and the logo review in " + out);

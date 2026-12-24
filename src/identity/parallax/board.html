@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#290f1f">
+<title>Creative Productions — Parallax · Mark studies 04</title>
+<link rel="icon" href="data:,">
+<style>/*styles*/</style>
+</head>
+<body>
+<main>
+  <header>
+    <button id="brand" aria-label="Compare the original Parallax and Open Edge marks"></button>
+    <div class="tools">
+      <button id="old" aria-label="Originals" aria-pressed="false" title="Original Parallax and Open Edge"><i data-icon="compare"></i><span>Originals</span></button>
+      <button id="reverse" aria-pressed="false" aria-label="Reverse colors" title="Reverse colors"><i data-icon="reverse"></i><span>Reverse</span></button>
+      <button id="saved" aria-pressed="false"><i data-icon="star"></i><span>Shortlist</span><b id="count" aria-live="polite">0</b></button>
+    </div>
+  </header>
+  <nav aria-label="Mark families"></nav>
+  <div class="selection" hidden>
+    <h1></h1>
+    <button id="copy" hidden><i data-icon="copy"></i><span>Copy picks</span></button>
+    <button id="back"><i data-icon="close"></i>Back</button>
+  </div>
+  <section id="gallery" aria-label="Mark and full logo comparisons"></section>
+  <footer>
+    <div class="edition">Parallax <span>/</span> Mark studies &nbsp; 04</div>
+    <button id="notes"><i data-icon="notes"></i>Type notes</button>
+    <div class="arrows">
+      <button data-move="-1" aria-label="Previous family"><i data-icon="left"></i></button>
+      <button data-move="1" aria-label="Next family"><i data-icon="right"></i></button>
+    </div>
+  </footer>
+</main>
+<dialog id="focus" aria-label="Logo study">
+  <div class="inside">
+    <div class="bar">
+      <button data-close><i data-icon="left"></i>Board</button>
+      <div class="title" aria-live="polite"></div>
+      <button class="save" aria-label="Save to shortlist"><i data-icon="star"></i></button>
+    </div>
+    <div id="study">
+      <div class="drawing"></div>
+      <div class="spec">
+        <div class="full"></div>
+        <p></p>
+        <div class="sizes"></div>
+        <button id="project"><i data-icon="play"></i>View on reel</button>
+      </div>
+    </div>
+    <footer>
+      <div class="compare">
+        <button data-switch="study" aria-pressed="true">Study</button>
+        <button data-switch="01">Original</button>
+        <button data-switch="02">Open Edge</button>
+      </div>
+      <div class="arrows">
+        <button data-move="-1" aria-label="Previous mark"><i data-icon="left"></i></button>
+        <button data-move="1" aria-label="Next mark"><i data-icon="right"></i></button>
+      </div>
+    </footer>
+  </div>
+</dialog>
+<dialog id="movie" aria-label="Logo over the homepage reel">
+  <iframe title="Homepage" inert tabindex="-1" allow="autoplay"></iframe>
+  <div class="transport">
+    <button data-move="-1" aria-label="Previous mark on reel"><i data-icon="left"></i></button>
+    <span id="now" aria-live="polite"></span>
+    <button data-move="1" aria-label="Next mark on reel"><i data-icon="right"></i></button>
+    <button class="save" aria-label="Save to shortlist"><i data-icon="star"></i></button>
+    <button id="compare" aria-pressed="false">Original</button>
+    <button id="pause" aria-label="Pause reel"><i data-icon="pause"></i></button>
+    <button data-close aria-label="Close reel"><i data-icon="close"></i></button>
+  </div>
+</dialog>
+<dialog id="type" aria-labelledby="typeTitle">
+  <div class="inside">
+    <div class="bar"><h2 id="typeTitle">Type notes</h2><button data-close aria-label="Close type notes"><i data-icon="close"></i></button></div>
+    <div class="typegrid"></div>
+    <footer><div class="edition">Parallax <span>/</span> Mark studies &nbsp; 04</div><button data-close>Back to board <i data-icon="right"></i></button></footer>
+  </div>
+</dialog>
+<script id="data" type="application/json"></script>
+<script>/*board*/</script>
+</body>
+</html>
