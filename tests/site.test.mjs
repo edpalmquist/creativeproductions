@@ -11,10 +11,10 @@ const home = page("");
 const about = page("about/");
 const contact = page("contact/");
 
-test("the three main pages, unlinked logo review and selected media are deployed", () => {
+test("the three main pages, two unlinked reviews and selected media are deployed", () => {
   const files = readdirSync(out, { recursive: true });
   assert.deepEqual(files.filter(f => f.endsWith(".html")).sort(),
-    ["about/index.html", "contact/index.html", "index.html", "logo/index.html"]);
+    ["about/index.html", "branding/index.html", "contact/index.html", "index.html", "logo/index.html"]);
   assert.ok(!files.some(f => /marks\/|case-|grid|review|\.mov$/i.test(f)));
   for (const html of [home, about, contact]) {
     assert.equal((html.match(/<h1>/g) || []).length, 1);
@@ -22,10 +22,49 @@ test("the three main pages, unlinked logo review and selected media are deployed
     assert.match(html, /href="\/" aria-label="Creative Productions home"/);
     assert.match(html, /href="\/about\/".*?>About<\/a>/);
     assert.match(html, /href="\/contact\/".*?>Contact<\/a>/);
-    assert.doesNotMatch(html, /href="\/logo/);
+    assert.doesNotMatch(html, /\/(?:logo|branding)\b/);
     assert.doesNotMatch(html, /case studies|services|#work|#clients|#film|draft|line produc/i);
     for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
       assert.ok(existsSync(out + asset), asset);
+    }
+  }
+});
+
+test("the first look uses M3 and the existing lettering, without changing other pages", () => {
+  const pitch = page("branding/");
+  const logo = page("logo/");
+  const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
+  const choice = review.groups.flatMap(group => group.items).find(item => item.id === "M3");
+  assert.doesNotMatch(logo, /\/branding\//);
+  assert.match(pitch, /name="robots" content="noindex,nofollow"/);
+  assert.match(pitch, /property="og:image" content="https:\/\/creativeproductions.netlify.app\/branding\/title.png"/);
+  assert.ok(pitch.includes(choice.d));
+  assert.ok(pitch.includes(review.lettering));
+  for (const part of choice.d.match(/M[^M]+/g)) assert.ok(pitch.includes('d="' + part + '"'));
+  for (const file of ["mark.svg", "favicon.svg"]) {
+    assert.ok(readFileSync(out + "branding/" + file, "utf8").includes(choice.d));
+  }
+  assert.deepEqual([...pitch.matchAll(/<svg class="mark"[^>]+height="(\d+)"/g)].map(m => +m[1]), [16, 32, 64, 128]);
+  assert.deepEqual(new Set([...pitch.matchAll(/data-photo="(\w+)"/g)].map(m => m[1])),
+    new Set(["shirt", "cap", "cards", "bottle", "pens"]));
+  for (const [, link] of pitch.matchAll(/(?:href=|src=|url\()"([/#][^"]+)"/g)) {
+    if (link[0] === "#") assert.ok(pitch.includes('id="' + link.slice(1) + '"'), link);
+    else assert.ok(existsSync(out + link.slice(1)), link);
+  }
+  assert.doesNotMatch(pitch, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b|data:video|<form/);
+});
+
+test("the reel uses six 4K frames with smaller responsive images and thumbnails", () => {
+  const frames = [...page("branding/").matchAll(/data-frame="(\w+)"/g)].map(m => m[1]);
+  assert.equal(new Set(frames).size, 6);
+  for (const frame of frames) {
+    for (const [suffix, width] of [["", 3840], ["-small", 1280], ["-thumb", 384]]) {
+      const file = out + "branding/" + frame + suffix + ".webp";
+      const bytes = readFileSync(file);
+      // The lossy WebP VP8 frame places its two little-endian sizes at bytes 26–29.
+      assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ", file);
+      assert.equal(bytes.readUInt16LE(26), width, file);
+      assert.equal(bytes.readUInt16LE(28), width * 9 / 16, file);
     }
   }
 });

@@ -1,4 +1,4 @@
-// Pre-render the three main pages and the unlinked logo review.
+// Pre-render the three main pages and the unlinked identity reviews.
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { renderBoard } from "../src/identity/parallax/render.mjs";
 import { catalog } from "../src/identity/parallax/pitch.mjs";
+import { buildBranding } from "../src/branding/render.mjs";
 
 const out = "dist/site";
 mkdirSync(out + "/images", { recursive: true });
@@ -81,4 +82,6 @@ const reelFrame = readFileSync(out + "/index.html", "utf8")
 const font = Object.keys(metafile.outputs).find(path => basename(path).startsWith("dm-sans-latin-wght-"));
 mkdirSync(out + "/logo", { recursive: true });
 writeFileSync(out + "/logo/index.html", renderBoard(catalog, reelFrame, "/" + basename(font)));
-console.log("Built Home, About, Contact and the logo review in " + out);
+const display = Object.keys(metafile.outputs).find(path => basename(path).startsWith("barlow-condensed-latin-700-"));
+await buildBranding(out, catalog, { text: "/" + basename(font), display: "/" + basename(display) });
+console.log("Built Home, About, Contact, the logo review and the brand presentation in " + out);
