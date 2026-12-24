@@ -1,69 +1,85 @@
-// The client board has one entry per number. Neither the overview nor a
-// detail view writes preferences, even when opened from an older link.
-const one=selector=>document.querySelector(selector)
-const all=selector=>[...document.querySelectorAll(selector)]
-const dialog=one('dialog')
-const splitPair=one('.splits')
-const splits=all('[data-split]')
-const press=(button,active)=>button.setAttribute('aria-pressed',String(active))
-let current=0
-let opener
+import { playReel } from "../../site/reel.js";
 
-function show(index){
-  current=(index+studies.length)%studies.length
-  const item=studies[current]
-  one('#selected').textContent=item.id
-  one('#detail-note').textContent=item.note
-  one('#position').textContent=(current+1)+' of '+studies.length
-  for(const use of all('dialog use')){
-    use.setAttribute('href','#art-'+item.id)
-    use.ownerSVGElement.setAttribute('viewBox','0 0 '+item.width+' '+item.height)
-  }
-  for(const drawing of all('[data-formation]')) drawing.hidden=drawing.dataset.formation!==item.id
-  const comparing=splits.some(button=>button.dataset.split===item.id)
-  // Keep focus inside the dialog when a key or swipe leaves the split pair.
-  if(!comparing&&splitPair.contains(document.activeElement))one('#back').focus({preventScroll:true})
-  splitPair.hidden=!comparing
-  for(const button of splits)press(button,button.dataset.split===item.id)
+const dialog = document.querySelector(".logo-preview");
+const brand = dialog.querySelector(".brand");
+const tiles = [...document.querySelectorAll("[data-open]")];
+const reverse = document.querySelector("#reverse");
+const syncReel = playReel(dialog.querySelector("video"), () => dialog.open);
+let current = 0;
+
+reverse.addEventListener("click", () => {
+  const light = document.documentElement.classList.toggle("reverse");
+  reverse.setAttribute("aria-pressed", String(light));
+});
+
+// Reuse the tile's exact vector and proportions. Switching the artwork
+// leaves the video, headline, and current playback position alone.
+function select(index) {
+  current = (index + tiles.length) % tiles.length;
+  const tile = tiles[current];
+  const svg = tile.querySelector("svg");
+  brand.setAttribute("viewBox", svg.getAttribute("viewBox"));
+  brand.querySelector("use").setAttribute("href", svg.querySelector("use").getAttribute("href"));
+  dialog.setAttribute("aria-label", "Homepage preview with logo " + tile.dataset.open);
 }
 
-for(const button of all('[data-open]'))button.onclick=()=>{
-  opener=button
-  show(studies.findIndex(item=>item.id===button.dataset.open))
-  dialog.showModal()
-  dialog.scrollTop=0
-}
-for(const button of splits)button.onclick=()=>show(studies.findIndex(item=>item.id===button.dataset.split))
-for(const button of all('[data-reverse]'))button.onclick=()=>{
-  const light=document.documentElement.classList.toggle('reverse')
-  for(const control of all('[data-reverse]'))press(control,light)
-  one('meta[name="theme-color"]').content=light?'#ffffff':'#290f1f'
-}
-for(const button of all('[data-frame]'))button.onclick=()=>{
-  for(const control of all('[data-frame]'))press(control,button===control)
-  all('.frame img').forEach((el,i)=>el.hidden=String(i)!==button.dataset.frame)
-}
-one('#back').onclick=()=>dialog.close()
-one('#prev').onclick=()=>show(current-1)
-one('#next').onclick=()=>show(current+1)
-dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}))
-dialog.addEventListener('keydown',event=>{
-  if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return
-  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
-    event.preventDefault()
-    show(current+(event.key==='ArrowRight'?1:-1))
+function open(index) {
+  select(index);
+  if (!dialog.open) {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    syncReel();
   }
-})
-let gesture
-dialog.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('button')||!e.target.closest('.exhibit,.frame'))return
-  gesture=e
-  dialog.setPointerCapture(e.pointerId)
-})
-dialog.addEventListener('pointerup',e=>{
-  if(gesture?.pointerId!==e.pointerId)return
-  const distance=e.clientX-gesture.clientX
-  if(Math.abs(distance)>Math.max(40,1.6*Math.abs(e.clientY-gesture.clientY)))show(current+(distance<0?1:-1))
-  gesture=null
-})
-dialog.addEventListener('pointercancel',()=>gesture=null)
+}
+
+// One history entry for the entire visit to the reel. The shared URL
+// always opens the overview and Back never walks through all nine choices.
+tiles.forEach((tile, index) => tile.addEventListener("click", () => {
+  history.pushState({ logo: index }, "");
+  open(index);
+}));
+
+function step(by) {
+  select(current + by);
+  history.replaceState({ logo: current }, "");
+}
+
+function restore() {
+  const index = history.state?.logo;
+  if (Number.isInteger(index) && tiles[index]) {
+    open(index);
+  } else if (dialog.open) {
+    dialog.close();
+    syncReel();
+    tiles[current].focus({ preventScroll: true });
+  }
+}
+window.addEventListener("popstate", restore);
+dialog.querySelector("#back").addEventListener("click", () => history.back());
+dialog.addEventListener("cancel", event => {
+  event.preventDefault();
+  history.back();
+});
+dialog.addEventListener("keydown", event => {
+  if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    step(event.key === "ArrowRight" ? 1 : -1);
+  }
+});
+
+let gesture;
+dialog.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || event.target.closest("button, a")) return;
+  gesture = event;
+  dialog.setPointerCapture(event.pointerId);
+});
+dialog.addEventListener("pointerup", event => {
+  if (gesture?.pointerId !== event.pointerId) return;
+  const dx = event.clientX - gesture.clientX;
+  const dy = event.clientY - gesture.clientY;
+  if (Math.abs(dx) > Math.max(40, 1.6 * Math.abs(dy))) step(dx < 0 ? 1 : -1);
+  gesture = null;
+});
+dialog.addEventListener("pointercancel", () => { gesture = null; });
+restore();

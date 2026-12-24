@@ -19,10 +19,10 @@ function describeFrame(name, alt) {
   return `Set illustration. ${alt}`;
 }
 
-function Header({ page }) {
+function Header({ page, brand }) {
   return <header>
     <a href="/" aria-label="Creative Productions home" aria-current={page === "home" ? "page" : undefined}>
-      <img className="brand" src="/parallax.svg" alt="Creative Productions" width="1882" height="290" />
+      {brand ?? <img className="brand" src="/parallax.svg" alt="Creative Productions" width="1882" height="290" />}
     </a>
     <nav aria-label="Main">
       {Object.entries(pages).map(([key, title]) =>
@@ -36,7 +36,7 @@ function BidLink() {
   return <a className="button" href="/contact/">Request a bid</a>;
 }
 
-function Home() {
+function Home({ action }) {
   return <main className="opening">
     <div className="film" aria-hidden="true">
       <img src="/images/opening.webp" fetchPriority="high" alt="" />
@@ -45,9 +45,18 @@ function Home() {
     <button className="motion-toggle" hidden>Pause background motion</button>
     <div className="headline">
       <h1>You bring the brief, <span>we’ll make the spot.</span></h1>
-      <BidLink />
+      {action ?? <BidLink />}
     </div>
   </main>;
+}
+
+// Use the same hero as the main site. The gallery supplies the selected
+// vector before the dialog opens and the CTA takes the place of the bid link.
+export function LogoPreview() {
+  return <dialog className="logo-preview" data-page="home" aria-label="Homepage preview">
+    <Header page="home" brand={<svg className="brand" fill="currentColor" aria-hidden="true"><use /></svg>} />
+    <Home action={<button type="button" className="button" id="back" autoFocus>Back to logo gallery</button>} />
+  </dialog>;
 }
 
 function About() {

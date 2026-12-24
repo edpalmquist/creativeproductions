@@ -21,7 +21,7 @@ await build({
   ...shared, entryPoints: ["src/site/Site.jsx"], platform: "node", packages: "external",
   format: "esm", outfile: "dist/render-site.mjs",
 });
-const { Site, gallery } = await import("../dist/render-site.mjs");
+const { Site, LogoPreview, gallery } = await import("../dist/render-site.mjs");
 const { metafile } = await build({
   ...shared, entryPoints: ["src/site/main.js", "src/site/site.css"], outdir: out,
   minify: true, target: "es2020", format: "esm", metafile: true,
@@ -73,12 +73,19 @@ for (const [page, [title, description]] of Object.entries(pages)) {
 </html>\n`);
 }
 
-// Keep both direct links out of the main navigation. The comparison uses
-// the same site fonts and three responsive stills as the presentation.
+// The comparison opens the real homepage hero with a different logo and CTA.
+// Inline the controller so the grid needs no additional script request.
+const controller = await build({
+  ...shared, entryPoints: ["src/identity/selection/review.js"], write: false,
+  minify: true, target: "es2020", format: "esm",
+});
 const fontUrl = prefix => "/" + basename(Object.keys(metafile.outputs).find(path => basename(path).startsWith(prefix)));
 const text = fontUrl("dm-sans-latin-wght-");
 mkdirSync(out + "/logo", { recursive: true });
 copyFileSync("site/logo/directions.png", out + "/logo/directions.png");
-writeFileSync(out + "/logo/index.html", renderLogoReview({ text, display: fontUrl("barlow-condensed-latin-400-") }));
+writeFileSync(out + "/logo/index.html", renderLogoReview({
+  text, stylesheet: url(".css"), preview: renderToStaticMarkup(createElement(LogoPreview)),
+  script: controller.outputFiles[0].text,
+}));
 await buildBranding(out, catalog, { text, display: fontUrl("barlow-condensed-latin-700-") });
 console.log("Built Home, About, Contact, the logo review and the brand presentation in " + out);
