@@ -63,7 +63,7 @@ enter(".lead p, .paper-copy", "translateX(min(4vw, 42px))", 80);
 enter(".proofs .logo", "scale(.87)", 40, 90);
 enter(".size-layout > div:first-child, .endcard h2", "translateY(26px)");
 enter(".sizes figure", "translateY(22px)", 0, 70);
-enter(".stage", "translateY(20px) scale(.975)");
+enter(".viewer", "translateY(20px) scale(.975)");
 enter(".wardrobe img", "scale(1.1)", 0, 75);
 enter(".cards img, .pens img", "scale(1.085)");
 enter(".endcard .logo", "translateY(16px) scale(.94)", 110);
@@ -71,6 +71,39 @@ reduced.addEventListener("change", () => {
   positionLetters();
   if (reduced.matches) find("main").getAnimations({ subtree: true }).forEach(animation => animation.cancel());
 });
+
+// Use a single clock for all four labels. Only the visible numbers change.
+function animateSizes() {
+  if (reduced.matches) return;
+  const counters = all(".sizes [data-count]").map(node => ({ node, size: Number(node.dataset.count) }));
+  function render(progress) {
+    for (const { node, size } of counters) {
+      const value = String(Math.floor(size * progress));
+      if (node.textContent !== value) node.textContent = value;
+    }
+  }
+
+  let animation;
+  const trigger = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .75) return;
+    trigger.disconnect();
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.max(0, Math.min(1, (now - start) / 1350));
+      render(t * (1.5 - .5 * t));
+      if (t < 1) animation = requestAnimationFrame(tick);
+    }
+    animation = requestAnimationFrame(tick);
+  }, { threshold: .75 });
+  render(0);
+  trigger.observe(find(".sizes figcaption"));
+  reduced.addEventListener("change", () => {
+    trigger.disconnect();
+    cancelAnimationFrame(animation);
+    render(1);
+  }, { once: true });
+}
+animateSizes();
 
 const reverse = find(".reverse");
 reverse.addEventListener("click", () => {
@@ -108,9 +141,21 @@ treatments.forEach(button => button.addEventListener("click", () => {
   keepShotVisible();
 }));
 
-find(".strip").addEventListener("keydown", event => {
+const strip = find(".strip");
+const horizontal = matchMedia("(max-width: 760px)");
+function setOrientation() {
+  strip.setAttribute("aria-orientation", horizontal.matches ? "horizontal" : "vertical");
+}
+setOrientation();
+horizontal.addEventListener("change", setOrientation);
+
+strip.addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   const destinations = { ArrowLeft: frame - 1, ArrowRight: frame + 1, Home: 0, End: frames.length - 1 };
+  if (!horizontal.matches) {
+    destinations.ArrowUp = frame - 1;
+    destinations.ArrowDown = frame + 1;
+  }
   if (!Object.hasOwn(destinations, event.key)) return;
   event.preventDefault();
   setFrame(destinations[event.key], true);

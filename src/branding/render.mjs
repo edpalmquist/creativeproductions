@@ -124,7 +124,13 @@ function page(m3, lettering, fonts, assets) {
           <button type="button" class="reverse text-control" aria-pressed="false">${icon("reverse")}Reverse colors</button>
         </div>
         <div class="sizes">
-          ${[16, 32, 64, 128].map(n => `<figure>${artwork("mark", `height="${n}"`)}<figcaption>${n} px</figcaption></figure>`).join("")}
+          ${[16, 32, 64, 128].map(n => `<figure>
+            ${artwork("mark", `height="${n}"`)}
+            <figcaption>
+              <span class="sr">${n} pixels</span>
+              <span aria-hidden="true"><span data-count="${n}">${n}</span> px</span>
+            </figcaption>
+          </figure>`).join("")}
         </div>
       </div>
     </section>
@@ -138,7 +144,7 @@ function page(m3, lettering, fonts, assets) {
         <div class="viewer" role="group" aria-label="Logo on shots from the sizzle reel" data-style="full">
           <div class="stage">
             ${frames.map(([name, , alt], i) => `<div class="shot" id="shot-${name}" role="tabpanel" aria-labelledby="tab-${name}" aria-hidden="${i !== 0}">
-              <img class="still" src="/branding/${name}.webp" srcset="${shotSource(name)}" sizes="(max-width: 760px) 100vw, (min-width: 1637px) 1440px, 88vw" alt="${alt}" width="3840" height="2160" loading="lazy">
+              <img class="still" src="/branding/${name}.webp" srcset="${shotSource(name)}" sizes="(max-width: 760px) 100vw, (min-width: 1637px) 1080px, 66vw" alt="${alt}" width="3840" height="2160" loading="lazy">
             </div>`).join("")}
             <span class="credit">${artwork("logo")}${artwork("mark")}</span>
           </div>
@@ -148,7 +154,7 @@ function page(m3, lettering, fonts, assets) {
           </div>
           <div class="strip" role="tablist" aria-label="Select a shot">
             ${frames.map(([name, title], i) => `<button type="button" role="tab" id="tab-${name}" data-frame="${name}" aria-controls="shot-${name}" aria-label="${title}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
-              <img src="/branding/${name}-thumb.webp" width="384" height="216" loading="lazy" alt="">
+              <img src="/branding/${name}-thumb.webp" srcset="/branding/${name}-thumb.webp 384w, /branding/${name}-small.webp 1280w" sizes="(max-width: 760px) min(29vw, 159px), (min-width: 1637px) 345px, 22vw" width="384" height="216" loading="lazy" alt="">
             </button>`).join("")}
           </div>
         </div>

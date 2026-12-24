@@ -68,6 +68,17 @@ test("the pitch has horizontal and stacked openings, no lightboxes and a full lo
   assert.match(pitch, /data-style="symbol" aria-pressed="false">Symbol/);
 });
 
+test("Small roles captions retain the correct size without animation and for assistive technology", () => {
+  const samples = page("branding/").match(/<div class="sizes">([\s\S]*?)<\/div>/)[1];
+  const figures = [...samples.matchAll(/<figure>([\s\S]*?)<\/figure>/g)];
+  assert.equal(figures.length, 4);
+  for (const [, figure] of figures) {
+    const height = figure.match(/height="(\d+)"/)[1];
+    assert.ok(figure.includes(`<span class="sr">${height} pixels</span>`));
+    assert.ok(figure.includes(`<span aria-hidden="true"><span data-count="${height}">${height}</span> px</span>`));
+  }
+});
+
 test("the three reel tabs use the selected 4K frames, responsive images and thumbnails", () => {
   const pitch = page("branding/");
   const frames = [...pitch.matchAll(/data-frame="(\w+)"/g)].map(m => m[1]);
@@ -77,6 +88,7 @@ test("the three reel tabs use the selected 4K frames, responsive images and thum
   for (const frame of frames) {
     assert.ok(pitch.includes('aria-controls="shot-' + frame + '"'));
     assert.ok(pitch.includes('id="shot-' + frame + '" role="tabpanel" aria-labelledby="tab-' + frame + '"'));
+    assert.ok(pitch.includes(`srcset="/branding/${frame}-thumb.webp 384w, /branding/${frame}-small.webp 1280w"`));
     for (const [suffix, width] of [["", 3840], ["-small", 1280], ["-thumb", 384]]) {
       const file = out + "branding/" + frame + suffix + ".webp";
       const bytes = readFileSync(file);
