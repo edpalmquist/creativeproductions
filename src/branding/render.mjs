@@ -24,7 +24,7 @@ const icons = {
 const icon = name => `<svg class="icon i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="${icons[name]}"/>${name === "reverse" ? '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 1 0 0 20Z"/>' : ""}</svg>`;
 
 const svg = 'xmlns="http://www.w3.org/2000/svg"';
-const boxes = { mark: "60 8 214 274", lettering: "402 0 1480 290", logo: "119 0 1763 290" };
+const boxes = { mark: "60 8 214 274", logo: "119 0 1763 290" };
 const artwork = (name, extra = "") => `<svg class="${name}" viewBox="${boxes[name]}" fill="currentColor" aria-hidden="true" ${extra}><use href="#art-${name}"/></svg>`;
 
 function originals(m3, lettering) {
@@ -82,8 +82,6 @@ function page(m3, lettering, fonts, assets) {
     <h1>
       <span class="sr">Creative Productions — Visual identity</span>
       ${artwork("logo")}
-      ${artwork("mark")}
-      ${artwork("lettering")}
     </h1>
     <a class="explore" href="#idea">Explore the identity ${icon("down")}</a>
   </header>

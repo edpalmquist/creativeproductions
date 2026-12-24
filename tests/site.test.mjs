@@ -54,11 +54,12 @@ test("the first look uses M3 and the existing lettering, without changing other 
   assert.doesNotMatch(pitch, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b|data:video|<form/);
 });
 
-test("the pitch has horizontal and stacked openings, no lightboxes and a full logo at the end", () => {
+test("the pitch opens with the same horizontal logo at every width and closes on the full logo", () => {
   const pitch = page("branding/");
   const cover = pitch.match(/<header[\s\S]*?<\/header>/)[0];
   assert.doesNotMatch(cover, /<nav|<img|data-photo|<button/);
-  assert.deepEqual([...cover.matchAll(/<use href="#art-(\w+)"/g)].map(match => match[1]), ["logo", "mark", "lettering"]);
+  assert.deepEqual([...cover.matchAll(/<use href="#art-(\w+)"/g)].map(match => match[1]), ["logo"]);
+  assert.match(pitch, /<g id="art-logo"><use href="#art-mark"[^>]*\/><use href="#art-lettering"\/><\/g>/);
   assert.deepEqual([...pitch.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), ["#idea"]);
   assert.doesNotMatch(pitch, /<footer|<dialog|Enlarge |Pull apart|Back to top|Identity proposal|data-step|class="zoom"/i);
   assert.match(pitch, /<svg class="letters"[^>]*role="img"/);
