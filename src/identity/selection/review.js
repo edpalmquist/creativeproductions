@@ -27,6 +27,9 @@ function open(index) {
   select(index);
   if (!dialog.open) {
     dialog.showModal();
+    // Some browsers focus the first link even with autofocus on the dialog.
+    // Keep the artwork and CTA neutral until the visitor tabs to a control.
+    dialog.focus({ preventScroll: true });
     dialog.scrollTop = 0;
     syncReel();
   }

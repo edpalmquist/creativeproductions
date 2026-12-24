@@ -53,9 +53,10 @@ function Home({ action }) {
 // Use the same hero as the main site. The gallery supplies the selected
 // vector before the dialog opens and the CTA takes the place of the bid link.
 export function LogoPreview() {
-  return <dialog className="logo-preview" data-page="home" aria-label="Homepage preview">
+  // Start focus on the preview so the CTA only shows its focus ring on Tab.
+  return <dialog className="logo-preview" data-page="home" aria-label="Homepage preview" autoFocus>
     <Header page="home" brand={<svg className="brand" fill="currentColor" aria-hidden="true"><use /></svg>} />
-    <Home action={<button type="button" className="button" id="back" autoFocus>Back to logo gallery</button>} />
+    <Home action={<button type="button" className="button" id="back">Back to logo gallery</button>} />
   </dialog>;
 }
 

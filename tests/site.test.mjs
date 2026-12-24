@@ -165,6 +165,8 @@ test("logo tiles preview the homepage header and reel with a gallery return butt
   fromHome(/<h1>[\s\S]*?<\/h1>/);
   for (const link of home.match(/<link rel="stylesheet"[^>]+>/g)) assert.ok(logo.includes(link));
   assert.match(preview, /<svg class="brand"[^>]*><use><\/use><\/svg>/);
+  assert.match(preview, /<dialog [^>]*\bautofocus\b/);
+  assert.doesNotMatch(preview, /<button [^>]*\bautofocus\b/);
   assert.match(preview, /<button [^>]*class="button"[^>]*>Back to logo gallery<\/button>/);
   assert.doesNotMatch(preview, /Request a bid|<footer|<video [^>]*(src=|controls)|<source |<iframe/);
   assert.equal((logo.match(/<video\b/g) ?? []).length, 1);
