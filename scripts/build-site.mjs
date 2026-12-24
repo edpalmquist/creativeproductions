@@ -1,10 +1,10 @@
 // Pre-render the three main pages and the unlinked identity reviews.
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { renderBoard } from "../src/identity/parallax/render.mjs";
+import { renderLogoReview } from "../src/identity/selection/render.mjs";
 import { catalog } from "../src/identity/parallax/pitch.mjs";
 import { buildBranding } from "../src/branding/render.mjs";
 
@@ -73,15 +73,12 @@ for (const [page, [title, description]] of Object.entries(pages)) {
 </html>\n`);
 }
 
-// The board controls its own reel preview. Keep the original page styling,
-// but let the board start the video only when someone opens the preview.
-const reelFrame = readFileSync(out + "/index.html", "utf8")
-  .replace(/<script [^>]*><\/script>/, "")
-  .replace(/<link [^>]*href="https:\/\/use\.typekit\.net[^"]*"[^>]*>/g, "")
-  .replace("</head>", "<style>html,body{overflow:hidden}</style></head>");
-const font = Object.keys(metafile.outputs).find(path => basename(path).startsWith("dm-sans-latin-wght-"));
+// Keep both direct links out of the main navigation. The comparison uses
+// the same site fonts and three responsive stills as the presentation.
+const fontUrl = prefix => "/" + basename(Object.keys(metafile.outputs).find(path => basename(path).startsWith(prefix)));
+const text = fontUrl("dm-sans-latin-wght-");
 mkdirSync(out + "/logo", { recursive: true });
-writeFileSync(out + "/logo/index.html", renderBoard(catalog, reelFrame, "/" + basename(font)));
-const display = Object.keys(metafile.outputs).find(path => basename(path).startsWith("barlow-condensed-latin-700-"));
-await buildBranding(out, catalog, { text: "/" + basename(font), display: "/" + basename(display) });
+copyFileSync("site/logo/directions.png", out + "/logo/directions.png");
+writeFileSync(out + "/logo/index.html", renderLogoReview({ text, display: fontUrl("barlow-condensed-latin-400-") }));
+await buildBranding(out, catalog, { text, display: fontUrl("barlow-condensed-latin-700-") });
 console.log("Built Home, About, Contact, the logo review and the brand presentation in " + out);

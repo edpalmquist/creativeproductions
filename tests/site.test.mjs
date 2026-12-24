@@ -1,6 +1,8 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
+import { catalog as review } from "../src/identity/parallax/pitch.mjs";
+import { selections } from "../src/identity/selection/selection.mjs";
 import { catalog as priorReview } from "../src/identity/parallax/questions.mjs";
 import { refinement } from "../src/identity/parallax/refinement.mjs";
 import { interlock } from "../src/identity/parallax/interlock.mjs";
@@ -32,10 +34,8 @@ test("the three main pages, two unlinked reviews and selected media are deployed
 
 test("the first look uses M3 and the existing lettering, without changing other pages", () => {
   const pitch = page("branding/");
-  const logo = page("logo/");
-  const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
   const choice = review.groups.flatMap(group => group.items).find(item => item.id === "M3");
-  assert.doesNotMatch(logo, /\/branding\//);
+  assert.doesNotMatch(pitch, /href="\/logo\//);
   assert.match(pitch, /name="robots" content="noindex,nofollow"/);
   assert.match(pitch, /property="og:image" content="https:\/\/creativeproductions.netlify.app\/branding\/title.png"/);
   assert.ok(pitch.includes(choice.d));
@@ -130,28 +130,36 @@ test("the reel goes from Small roles to three responsive 4K shots with dot navig
   }
 });
 
-test("the logo route contains the current board and reuses the site assets", () => {
+test("the unlinked logo page opens on the nine numbered designs in presentation order", () => {
   const logo = page("logo/");
   assert.match(logo, /name="robots" content="noindex,nofollow"/);
-  assert.deepEqual(readdirSync(out + "logo"), ["index.html"]);
-  assert.doesNotMatch(logo, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b/);
-  const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
-  assert.equal(review.round, "08");
-  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["M1","M2","M3","N1","N2","N3"]);
-  assert.match(logo, /data-view="pair"/);
-  assert.doesNotMatch(logo, /data:video\//);
-  assert.deepEqual(review.originals.map(i => i.id), ["01", "M1"]);
-  assert.ok(readFileSync(out + "parallax.svg", "utf8").includes(review.lettering));
-  assert.match(review.home, /class="brand"/);
-  assert.match(review.home, /<video /);
-  assert.doesNotMatch(review.home, /<script|<form/);
-  for (const [, asset] of (logo + review.home).matchAll(/(?:href=|src=|url\()"\/([^"]+)"/g)) {
+  assert.deepEqual(readdirSync(out + "logo").sort(), ["directions.png", "index.html"]);
+  assert.match(logo, /<h1>Logo directions<\/h1>/);
+  assert.doesNotMatch(logo, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b|data:video|<form|<video|shortlist|data-star|data-view|href="\/branding\//i);
+  const grid = logo.split("</main>")[0].split('<section class="grid"')[1];
+  const ids = ["01","02","03","04","05","06","07","08","09"];
+  assert.deepEqual(selections.map(item => item.code), ["P1","M3","P2","F2","F6","T4","F3","F5","F4"]);
+  for (const pattern of [/data-open="(\d+)"/g, /class="ref">(\d+)<\/span>/g, /href="#art-(\d+)"/g]) {
+    assert.deepEqual([...grid.matchAll(pattern)].map(m => m[1]), ids);
+  }
+  const outlines = [...logo.matchAll(/<path id="art-(\d+)" d="([^"]+)"/g)];
+  assert.deepEqual(outlines.map(m => [m[1],m[2]]), selections.map(s => [s.id,s.d]));
+  assert.equal(new Set(outlines.map(m => m[2])).size, 9);
+  assert.deepEqual([...logo.matchAll(/data-split="(\d+)"/g)].map(m => m[1]), ["05","06"]);
+  assert.match(logo, /id="reverse" data-reverse/);
+  assert.match(logo, /<dialog aria-labelledby="selected">/);
+  assert.match(logo, /property="og:image" content="https:\/\/creativeproductions.netlify.app\/logo\/directions.png"/);
+  const card = readFileSync(out + "logo/directions.png");
+  assert.deepEqual([card.readUInt32BE(16),card.readUInt32BE(20)], [1200,630]);
+  for (const frame of ["puppy","landing","moat"]) {
+    assert.ok(logo.includes(`srcset="/branding/${frame}-small.webp 1280w, /branding/${frame}.webp 3840w"`));
+  }
+  for (const [, asset] of logo.matchAll(/(?:href=|src=|url\()"\/([^"]+)"/g)) {
     assert.ok(existsSync(out + asset), asset);
   }
 });
 
-test("the pitch opens with T2 and all six settings reproduce the delivered vectors", () => {
-  const review = JSON.parse(page("logo/").match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
+test("the original pitch studies reproduce all six delivered vectors", () => {
   const studies = review.groups.flatMap(group => group.items);
   const t2 = interlock({span:190, gap:19, reach:45, leg:38, tip:11, round:40, bend:18, dot:false});
   assert.equal(studies[0].d, t2.d);
