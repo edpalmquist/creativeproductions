@@ -1,6 +1,8 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
+import { catalog as priorReview } from "../src/identity/parallax/questions.mjs";
+import { refinement } from "../src/identity/parallax/refinement.mjs";
 import { interlock } from "../src/identity/parallax/interlock.mjs";
 
 const out = "dist/site/";
@@ -34,10 +36,11 @@ test("the logo route contains the current board and reuses the site assets", () 
   assert.deepEqual(readdirSync(out + "logo"), ["index.html"]);
   assert.doesNotMatch(logo, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b/);
   const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
-  assert.equal(review.round, "07");
-  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["K1","K2","K3","L1","L2","L3"]);
-  assert.deepEqual(review.earlier.map(i => i.id), ["H1","H2","H3","J1","J2","J3"]);
-  assert.deepEqual(review.originals.map(i => i.id), ["01", "K0", "E1"]);
+  assert.equal(review.round, "08");
+  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["M1","M2","M3","N1","N2","N3"]);
+  assert.match(logo, /data-view="pair"/);
+  assert.doesNotMatch(logo, /data:video\//);
+  assert.deepEqual(review.originals.map(i => i.id), ["01", "M1"]);
   assert.ok(readFileSync(out + "parallax.svg", "utf8").includes(review.lettering));
   assert.match(review.home, /class="brand"/);
   assert.match(review.home, /<video /);
@@ -47,8 +50,23 @@ test("the logo route contains the current board and reuses the site assets", () 
   }
 });
 
-test("the phone reference and six pairs of dotted and dotless outlines are reproducible", () => {
+test("the pitch opens with T2 and all six settings reproduce the delivered vectors", () => {
   const review = JSON.parse(page("logo/").match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
+  const studies = review.groups.flatMap(group => group.items);
+  const t2 = interlock({span:190, gap:19, reach:45, leg:38, tip:11, round:40, bend:18, dot:false});
+  assert.equal(studies[0].d, t2.d);
+  assert.equal(studies[0].trim, t2.trim);
+  assert.deepEqual(review.seed, studies[0].settings);
+  assert.equal(new Set(studies.map(i => i.d)).size, 6);
+  for (const item of studies) {
+    assert.equal(refinement(item.settings).d, item.d);
+    assert.equal(item.d.match(/M/g).length, 2);
+    assert.equal(item.settings[6], item.id === "M1" ? 0 : 1);
+  }
+});
+
+test("the earlier phone reference and six pairs of dotted and dotless outlines are reproducible", () => {
+  const review = priorReview;
   assert.deepEqual(review.seed, [190, 18, 55, 50, 38, 8]);
   const drawings = [...review.groups.flatMap(group => group.items), review.originals[1], ...review.alternates];
   const byId = new Map(drawings.map(item => [item.id, item]));

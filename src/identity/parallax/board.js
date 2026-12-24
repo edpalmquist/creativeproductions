@@ -2,12 +2,13 @@ const $ = s=>document.querySelector(s)
 const $$ = s=>Array.from(document.querySelectorAll(s))
 const {groups,originals,lettering,letters,home,round='04',tune=false,earlier=[],alternates=[],seed} = JSON.parse($('#data').textContent)
 const all = groups.flatMap(g=>g.items)
+const eighth=round==='08'
 const seventh=round==='07'
 const custom=new Map()
 const lookup = id=>[...all,...originals,...earlier,...alternates].find(i=>i.id===id)||custom.get(id)
 const reference = tune?originals[1].id:'01'
 const hasMotion = round==='06'||seventh
-const tabs = groups.map((_,i)=>i).concat(seventh?['earlier','adjust']:hasMotion?['motion','adjust']:tune?['adjust']:[])
+const tabs = groups.map((_,i)=>i).concat(eighth?['pair','adjust']:seventh?['earlier','adjust']:hasMotion?['motion','adjust']:tune?['adjust']:[])
 const icons = {
   adjust:'M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4ZM13 14v6h4v-6Z',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',
   close:'M5 5l14 14M5 19 19 5',play:'M6 3.5 20 12 6 20.5Z',pause:'M8 5v14m8-14v14',
@@ -67,7 +68,7 @@ window.addEventListener('storage',e=>{
 })
 $('#brand').innerHTML=art(originals[0],true)
 $('nav').innerHTML=groups.map((group,i)=>'<button data-view="'+i+'"><small>'+group.items[0].id[0]+'</small>'+group.title+'</button>').join('')+
- (seventh?'<button data-view="earlier"><small>H/J</small>Earlier</button>':hasMotion?'<button data-view="motion"><small>'+icon('play')+'</small>From E1</button>':'')+
+ (eighth?'<button data-view="pair"><small>'+icon('compare')+'</small>Compare</button>':seventh?'<button data-view="earlier"><small>H/J</small>Earlier</button>':hasMotion?'<button data-view="motion"><small>'+icon('play')+'</small>From E1</button>':'')+
  (tune?'<button data-view="adjust"><small>'+icon('adjust')+'</small>Adjust</button>':'')+
  '<button class="all" aria-label="All '+all.length+' studies" title="All '+all.length+' studies" data-view="all">'+icon('grid')+'<span>All '+all.length+'</span></button>'
 function change(next){
@@ -83,7 +84,8 @@ function render(){
    $('#replay').hidden=!['earlier','motion'].includes(view)
    $('#replay').innerHTML=view==='motion'?icon('left')+'Earlier':icon('play')+'From E1'
  }
- const cards=view==='adjust'||view==='motion'?[]:items()
+ gallery.classList.remove('split')
+ const cards=view==='pair'||view==='adjust'||view==='motion'?[]:items()
  $$('[data-view]').forEach(el=>pressed(el,el.dataset.view===String(view)))
  pressed($('#old'),view==='old')
  pressed($('#saved'),view==='saved')
@@ -94,6 +96,7 @@ function render(){
  gallery.dataset.size=cards.length
  gallery.classList.toggle('overview',view==='all')
  if(view==='motion')return drawMotion()
+ if(view==='pair')return drawComparison()
  if(view==='adjust')return drawAdjust()
  gallery.innerHTML=cards.map(item=>`
   <article>
@@ -144,7 +147,7 @@ gallery.onclick=e=>{
    toggle(id)
    if(view==='saved') ($('#gallery .save')||$('#saved')).focus({preventScroll:true})
  }else if(study||reel){
-   begin(study||reel,typeof view==='number'||view==='all'?all:items())
+   begin(study||reel,view==='pair'?sides.map(lookup):typeof view==='number'||view==='all'?all:items())
    if(study)openDetail()
    else openReel()
  }else change(last)
@@ -163,6 +166,7 @@ function openDetail(){
 }
 function updateStudy(){
  const item=current()
+ if(eighth)downloadLinks(item)
  if(tune)$('#edit').hidden=!item.settings
  if(seventh){
    $('#dot').hidden=!item.alternate||!!(comparison&&comparison!==selected.alternate)
@@ -213,7 +217,7 @@ function move(step){
 }
 $$('[data-move]').forEach(btn=>btn.onclick=()=>move(Number(btn.dataset.move)))
 window.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return
+ if(['INPUT','SELECT'].includes(e.target.tagName)||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return
  if(['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault()
    move(e.key==='ArrowRight'?1:-1)
@@ -253,6 +257,13 @@ if(tune){
    focusBox.close()
    change('adjust')
  }
+}
+if(eighth){
+ const actions=document.createElement('div')
+ actions.className='studyActions'
+ $('#project').before(actions)
+ actions.append($('#project'),$('#edit'))
+ actions.insertAdjacentHTML('afterend','<div id="downloads"></div>')
 }
 frame.onload=()=>{
  if(!movie.open)return
@@ -313,6 +324,7 @@ render()
 function openLink(){
  const id=location.hash.slice(1).toUpperCase()
  if(id==='MOTION'&&hasMotion)return change('motion')
+ if(id==='COMPARE'&&eighth)return change('pair')
  if(id==='ADJUST'&&tune)return change('adjust')
  if(id==='ALL')return change('all')
  if(seventh){

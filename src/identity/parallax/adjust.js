@@ -1,12 +1,13 @@
 
 // Save only numeric settings. Each favorite is redrawn from those settings.
-const fields=hasMotion?weaveFields:[
+const fields=eighth?fineFields:hasMotion?weaveFields:[
  ['Panel gap',14,46,26],['Opening height',90,132,112],['Opening depth',88,116,99],
  ['Inset size',32,66,54],['Lift the P',-16,24,0],['Corner radius',0,68,31],
 ]
-const defaults=()=>seventh?[...seed,1]:fields.map(x=>x[3])
+const defaults=()=>eighth?[...seed]:seventh?[...seed,1]:fields.map(x=>x[3])
 let values=defaults()
 function customMark(id,settings){
+ if(eighth)return fineCustom(id,settings)
  if(hasMotion)return weaveCustom(id,settings)
  const [gap,mouth,depth,inset,lift,outer]=settings
  const d=pair({gap,mouth,depth,inset,lift,outer,radius:Math.round(outer*15/31)})
@@ -17,9 +18,9 @@ function restoreCustom(){
  try{
   const list=JSON.parse(localStorage.getItem(cacheKey+'.shapes')||'{}')
   for(const [id,nums] of Object.entries(list)){
-   if(!/^T[1-9]\d*$/.test(id)||!Array.isArray(nums))continue
+   if(!/^(?:T|U)[1-9]\d*$/.test(id)||!Array.isArray(nums))continue
    if(seventh&&nums.length===fields.length)nums.push(1)
-   if(seventh&&![0,1].includes(nums[6]))continue
+   if((seventh||eighth)&&![0,1].includes(nums[6]))continue
    if(nums.length===defaults().length&&fields.every(([,min,max],i)=>Number.isInteger(nums[i])&&nums[i]>=min&&nums[i]<=max))
     custom.set(id,customMark(id,nums))
   }
@@ -33,7 +34,7 @@ function saveCustom(){
 function draft(){
  const star=[...picks].map(lookup).find(i=>i.settings?.join()===values.join())
  if(star)return star
- const item=customMark('T'+(Math.max(0,...[...custom.keys()].filter(k=>picks.has(k)).map(k=>+k.slice(1)))+1),values)
+ const item=customMark((eighth?'U':'T')+(Math.max(0,...[...custom.keys()].filter(k=>picks.has(k)).map(k=>+k.slice(1)))+1),values)
  const exact=[...all,...earlier,...originals].find(study=>study.d===item.d)
  if(exact)return exact
  custom.set(item.id,item)
@@ -51,8 +52,8 @@ function drawAdjust(){
    </div>
   </div>
   <div class="sliders">
-   <div class="slidertitle"><h2>Adjust ${seventh?'K0':hasMotion?'H2':'E1'}</h2>
-    ${seventh?'<button data-dot-switch aria-pressed="'+!!values[6]+'">Show dot</button>':''}
+   <div class="slidertitle"><h2>Adjust ${eighth?'M1':seventh?'K0':hasMotion?'H2':'E1'}</h2>
+    ${eighth?'<button data-uniform>Even stroke</button>':seventh?'<button data-dot-switch aria-pressed="'+!!values[6]+'">Show dot</button>':''}
     <button data-reset>Reset</button></div>
    ${fields.map(([name,min,max],i)=>`<label><span>${name}</span><output aria-hidden="true">${values[i]}</output>
      <input aria-label="${name}" type="range" min="${min}" max="${max}" value="${values[i]}" data-index="${i}"></label>`).join('')}
@@ -69,6 +70,13 @@ function drawAdjust(){
 }
 function paint(){
  const item=draft()
+ if(eighth){
+  $('.slidertitle h2').textContent='Adjust '+item.id
+  pressed($('[data-uniform]'),values[6])
+  const stroke=$('input[data-index="1"]')
+  stroke.disabled=!values[6]
+  stroke.previousElementSibling.textContent=values[6]?values[1]:'53 / 45.69'
+ }
  if(seventh){
   pressed($('[data-dot-switch]'),values[6])
   $('input[data-index="3"]').disabled=!values[6]
@@ -79,7 +87,7 @@ function paint(){
  sync()
 }
 function adjustAction(btn){
- if(btn.hasAttribute('data-dot-switch')){
+ if(btn.matches('[data-dot-switch],[data-uniform]')){
   values[6]=1-values[6]
   paint()
   return
@@ -96,8 +104,8 @@ function adjustAction(btn){
  else openDetail()
 }
 function construction(){
- const base=lookup('E1').d.split(/(?=M)/)
- const steps=hasMotion?weaveSteps():[
+ const base=eighth?null:lookup('E1').d.split(/(?=M)/)
+ const steps=eighth?fineSteps():hasMotion?weaveSteps():[
   ['C2',lookup('C2').d,'Starting point','The middle panel comes out. The two outer panels grow to the same width.'],
   ['E1',base[0],'White C','The open side faces inward. The spine is 54 units wide, the same width as the small insert on the right.'],
   ['E1',base[0]+base[1],'Half turn','Rotate the C by 180° to form the other side. The two openings now face each other.'],

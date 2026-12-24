@@ -5,7 +5,7 @@ import { basename } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { renderBoard } from "../src/identity/parallax/render.mjs";
-import { catalog } from "../src/identity/parallax/questions.mjs";
+import { catalog } from "../src/identity/parallax/pitch.mjs";
 
 const out = "dist/site";
 mkdirSync(out + "/images", { recursive: true });
