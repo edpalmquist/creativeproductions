@@ -7,28 +7,18 @@ const frames = [
   ["puppy", "Puppy Bowl", "A puppy races down a hallway with the remote in its mouth."],
   ["landing", "Brother vs. Brother", "A man in a suit lands in a cloud of dust, his blue tie flying."],
   ["moat", "Moat", "An alligator emerges from the water onto a sunny front lawn."],
-  ["game", "Game Day", "A baby in a football jersey looks at the camera over a spoonful of food."],
-  ["leap", "Surprise Party", "Rey Mysterio leaps in front of a fan of white fireworks."],
-  ["pool", "Mar-Knows", "Dan Marino looks up from his chair beside a sunlit pool."],
 ];
 
 const goods = {
-  shirt: ["Crew shirt", "A crew member adjusting a light stand in a plum shirt with the full white Creative Productions logo across the back."],
-  cap: ["Crew cap", "A cream cap embroidered with the plum symbol on a black equipment case."],
-  bottle: ["Water bottle", "A white water bottle with the plum symbol and a matching cap on set."],
-  cards: ["Business cards", "Two stacks of textured business cards, the white symbol on plum and the name printed in plum on white."],
-  pens: ["Pens", "White and plum pens with contrasting symbols beside the clips."],
+  shirt: "A crew member adjusting a light stand in a plum shirt with the full white Creative Productions logo across the back.",
+  cap: "A cream cap embroidered with the plum symbol on a black equipment case.",
+  bottle: "A white water bottle with the plum symbol and a matching cap on set.",
+  cards: "Two stacks of textured business cards, the white symbol on plum and the name printed in plum on white.",
+  pens: "White and plum pens with contrasting symbols beside the clips.",
 };
 
 const icons = {
   down: "M12 3v18m-8-8 8 8 8-8",
-  up: "M12 21V3M4 11l8-8 8 8",
-  next: "M3 12h18m-8-8 8 8-8 8",
-  prev: "M21 12H3m8-8-8 8 8 8",
-  spread: "M10 12H2m5-5-5 5 5 5m7-5h8m-5-5 5 5-5 5",
-  join: "M1 12h9m-5-5 5 5-5 5m18-5h-9m5-5-5 5 5 5",
-  expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
-  close: "M4 4l16 16M20 4 4 20",
   reverse: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM12 2v20",
 };
 const icon = name => `<svg class="icon i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="${icons[name]}"/>${name === "reverse" ? '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 1 0 0 20Z"/>' : ""}</svg>`;
@@ -51,13 +41,11 @@ function shotSource(stem) {
   return `/branding/${stem}-small.webp 1280w, /branding/${stem}.webp 3840w`;
 }
 
-function photo(name, cover = false) {
-  const [label, alt] = goods[name];
+function photo(name) {
   const size = name === "pens" ? 'width="1536" height="1024"' : 'width="1122" height="1402"';
-  return `<button type="button" class="photo ${name}${cover ? " cover-photo" : ""}" data-photo="${name}" data-title="${label}" aria-label="Enlarge ${label.toLowerCase()}" aria-haspopup="dialog">
-      <img src="/branding/${name}.webp" ${size} alt="${alt}" ${cover ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}>
-      <span class="zoom">${icon("expand")}</span>
-    </button>`;
+  return `<figure class="photo ${name}" data-photo="${name}">
+          <img src="/branding/${name}.webp" ${size} alt="${goods[name]}" loading="lazy" decoding="async">
+        </figure>`;
 }
 
 function page(m3, lettering, fonts, assets) {
@@ -90,22 +78,13 @@ function page(m3, lettering, fonts, assets) {
 </head>
 <body>
   ${originals(m3, lettering)}
-  <header id="top" class="cover">
-    <div class="cover-art">
-      <nav aria-label="Brand presentation">
-        <a href="#idea">The idea</a>
-        <a href="#logo">The logo</a>
-        <a href="#screen">On screen</a>
-        <a href="#crew">On set</a>
-      </nav>
-      <h1>
-        <span class="sr">Creative Productions — Visual identity</span>
-        ${artwork("mark")}
-        ${artwork("lettering")}
-      </h1>
-      <a class="explore" href="#idea">Explore the identity ${icon("down")}</a>
-    </div>
-    ${photo("shirt", true)}
+  <header class="cover">
+    <h1>
+      <span class="sr">Creative Productions — Visual identity</span>
+      ${artwork("mark")}
+      ${artwork("lettering")}
+    </h1>
+    <a class="explore" href="#idea">Explore the identity ${icon("down")}</a>
   </header>
   <main>
     <section class="idea wrap" id="idea" aria-labelledby="idea-title">
@@ -114,12 +93,9 @@ function page(m3, lettering, fonts, assets) {
         <p>What if the puppy steals the remote? It’s a great line in a brief. Getting the puppy to hit its mark is where Creative Productions comes in.</p>
         <p>Follow the P down and you’ll catch a hint of a question mark. The two letters fit together with equal weight and an even gap. A good punchline takes planning.</p>
       </div>
-      <button type="button" class="study" aria-pressed="false" aria-label="Separate the C and P">
-        <svg class="letters" viewBox="-55 -8 444 306" fill="currentColor" aria-hidden="true">
-          <path d="${c}"/><path d="${p}"/>
-        </svg>
-        <span class="study-action">${icon("spread")}${icon("join")}<span>Pull apart</span></span>
-      </button>
+      <svg class="letters" viewBox="-55 -8 444 306" fill="currentColor" role="img" aria-label="The C and P interlock to form the Creative Productions symbol">
+        <path d="${c}"/><path d="${p}"/>
+      </svg>
     </section>
 
     <section class="palette" id="logo" aria-labelledby="logo-title">
@@ -159,26 +135,20 @@ function page(m3, lettering, fonts, assets) {
           <p>Give the full name the first frame of the reel. For a quick cut on social, the symbol can sit in the corner and leave the action to the talent.</p>
         </div>
         <div class="viewer" role="group" aria-label="Logo on shots from the sizzle reel" data-style="full">
-          <button class="stage" type="button" data-frame-name="puppy" aria-label="Enlarge Puppy Bowl" aria-haspopup="dialog">
-            <img class="still" src="/branding/puppy.webp" srcset="${shotSource("puppy")}" sizes="(max-width: 720px) 100vw, 90vw" alt="${frames[0][2]}" width="3840" height="2160" loading="lazy">
+          <div class="stage">
+            ${frames.map(([name, , alt], i) => `<div class="shot" id="shot-${name}" role="tabpanel" aria-labelledby="tab-${name}" aria-hidden="${i !== 0}">
+              <img class="still" src="/branding/${name}.webp" srcset="${shotSource(name)}" sizes="(max-width: 760px) 100vw, (min-width: 1637px) 1440px, 88vw" alt="${alt}" width="3840" height="2160" loading="lazy">
+            </div>`).join("")}
             <span class="credit">${artwork("logo")}${artwork("mark")}</span>
-            <span class="zoom">${icon("expand")}</span>
-          </button>
-          <div class="controls">
-            <div class="treatment" role="group" aria-label="Logo on the frame">
-              <button type="button" data-style="full" aria-pressed="true">Full logo</button>
-              <button type="button" data-style="symbol" aria-pressed="false">Symbol</button>
-            </div>
-            <div class="steps">
-              <button type="button" data-step="-1" aria-label="Previous shot">${icon("prev")}</button>
-              <span class="position" aria-live="polite" aria-atomic="true">1 / ${frames.length}</span>
-              <button type="button" data-step="1" aria-label="Next shot">${icon("next")}</button>
-            </div>
           </div>
-          <div class="strip" role="group" aria-label="Select a shot">
-            ${frames.map(([name, title, alt], i) => `<button type="button" data-frame="${name}" data-srcset="${shotSource(name)}" data-title="${title}" aria-label="${title}" aria-pressed="${i === 0}">
-                <img src="/branding/${name}-thumb.webp" width="384" height="216" loading="lazy" alt="${alt}">
-              </button>`).join("")}
+          <div class="treatment" role="group" aria-label="Logo on the frame">
+            <button type="button" data-style="full" aria-pressed="true">Full logo</button>
+            <button type="button" data-style="symbol" aria-pressed="false">Symbol</button>
+          </div>
+          <div class="strip" role="tablist" aria-label="Select a shot">
+            ${frames.map(([name, title], i) => `<button type="button" role="tab" id="tab-${name}" data-frame="${name}" aria-controls="shot-${name}" aria-label="${title}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
+              <img src="/branding/${name}-thumb.webp" width="384" height="216" loading="lazy" alt="">
+            </button>`).join("")}
           </div>
         </div>
       </div>
@@ -213,26 +183,6 @@ function page(m3, lettering, fonts, assets) {
       ${artwork("logo")}
     </section>
   </main>
-  <footer>
-    <span>Creative Productions &nbsp; / &nbsp; Identity proposal</span>
-    <a href="#top">Back to top ${icon("up")}</a>
-  </footer>
-
-  <dialog aria-label="Enlarged view">
-    <div class="lightbox">
-      <div class="dialog-head">
-        <span class="caption" aria-live="polite"></span>
-        <button type="button" class="switch" hidden>Show symbol</button>
-        <button type="button" class="close" aria-label="Close enlarged view" autofocus>${icon("close")}</button>
-      </div>
-      <div class="object"></div>
-      <div class="dialog-foot">
-        <button type="button" data-step="-1" aria-label="Previous image">${icon("prev")}</button>
-        <span class="index"></span>
-        <button type="button" data-step="1" aria-label="Next image">${icon("next")}</button>
-      </div>
-    </div>
-  </dialog>
 </body>
 </html>
 `;
@@ -241,7 +191,9 @@ function page(m3, lettering, fonts, assets) {
 export async function buildBranding(out, catalog, fonts) {
   const dir = out + "/branding";
   mkdirSync(dir, { recursive: true });
+  const files = [...Object.keys(goods), ...frames.flatMap(([name]) => [name, name + "-small", name + "-thumb"])];
   for (const file of readdirSync(dir)) {
+    if (file.endsWith(".webp") && !files.includes(basename(file, ".webp"))) unlinkSync(dir + "/" + file);
     if (/^presentation-[A-Z0-9]{8}\.(css|js)$/.test(file)) unlinkSync(dir + "/" + file);
   }
   const m3 = catalog.groups.flatMap(group => group.items).find(item => item.id === "M3");
@@ -251,7 +203,6 @@ export async function buildBranding(out, catalog, fonts) {
     format: "esm", target: "es2020", metafile: true,
   });
   const assets = Object.fromEntries(Object.keys(metafile.outputs).map(name => [name.split(".").pop(), "/branding/" + basename(name)]));
-  const files = [...Object.keys(goods), ...frames.flatMap(([name]) => [name, name + "-small", name + "-thumb"])];
   for (const name of files) copyFileSync("site/branding/" + name + ".webp", dir + "/" + name + ".webp");
   // Sharing the link shows only the familiar lettering. The mark debuts on the page.
   copyFileSync("site/branding/title.png", dir + "/title.png");

@@ -15,13 +15,13 @@
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
-body, h1, h2, p, figure, button, dialog { margin: 0 }
+body, h1, h2, p, figure, button { margin: 0 }
 img, svg { display: block }
 a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
 button, a { font: inherit; color: inherit; letter-spacing: inherit; text-decoration: none }
 button { border: 0; padding: 0; background: none; cursor: pointer }
 button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
-a, .text-control, .study-action, .viewer .controls, .lightbox, footer, figcaption {
+a, .text-control, .treatment, figcaption {
   font-size: clamp(15px, 1.1vw, 19px);
   letter-spacing: -.018em;
   line-height: 1.3;
@@ -47,32 +47,28 @@ p { text-wrap: pretty }
 }
 .lead p { max-width: 44ch; padding-bottom: .1em }
 
-/* A portrait on set and a clean, stacked signature, held at the same scale. */
+/* Start with the stacked identity alone. Keep the link clear of the safe area. */
 .cover {
-  display: grid;
-  position: relative;
-  grid-template-columns: 1fr 1fr;
-  min-height: min(100vh, 72vw);
-  min-height: min(100svh, 72vw);
-  background: var(--plum);
-  color: white;
-}
-.cover-art {
-  grid-area: 1 / 2;
   display: grid;
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
-  gap: min(5vw, 5svh);
-  padding-block: clamp(20px, 2.5vw, 54px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(20px, 4svh) var(--edge) max(20px, 4svh, env(safe-area-inset-bottom));
+  color: white;
+  background: var(--plum);
 }
-.cover nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  align-self: start;
-  width: min(79%, 610px);
+.cover h1 {
+  grid-row: 2;
+  display: grid;
+  width: min(81vw, 67svh, 780px);
+  justify-items: center;
+  gap: min(8vw, 5.2svh, 70px);
+  padding-block: 18px;
 }
-nav a, .explore, footer a, .text-control, .study-action {
+.cover .mark { width: 42%; height: auto }
+.cover .lettering { width: 100%; height: auto }
+.explore, .text-control, .treatment {
   display: inline-flex;
   position: relative;
   align-items: center;
@@ -80,51 +76,23 @@ nav a, .explore, footer a, .text-control, .study-action {
   gap: .68em;
   min-height: 44px;
 }
-nav a::after, .treatment button::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: .35em;
-  background: currentColor;
-  height: 1.5px;
-  width: 100%;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .32s var(--ease);
+.explore { grid-row: 3; align-self: end }
+.explore .icon { transition: transform .28s var(--ease) }
+@media (prefers-reduced-motion: no-preference) {
+  .cover .mark { animation: focus-in .75s var(--ease) both }
+  .cover .lettering { animation: rise .68s .12s var(--ease) both }
+  .explore { animation: rise .68s .32s var(--ease) both }
 }
-.cover h1 { display: grid; justify-items: center; align-content: center; width: 100%; gap: min(3.3vw, 5.25vh) }
-.cover .mark { width: min(16vw, 26svh); height: auto }
-.cover .lettering { width: min(35vw, 58svh); height: auto }
-.explore { align-self: end }
-.explore .icon, footer .icon, .steps .icon, .dialog-foot .icon { transition: transform .28s var(--ease) }
-.cover-photo { grid-area: 1 / 1; min-width: 0 }
-.cover .cover-photo img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 49% 47% }
-.photo, .stage {
-  position: relative;
-  display: block;
-  color: white;
-  overflow: hidden;
-  width: 100%;
-  cursor: zoom-in;
-  isolation: isolate;
+@keyframes focus-in {
+  from { opacity: 0; transform: scale(.89) }
+  to { opacity: 1; transform: scale(1) }
 }
-.photo img { width: 100%; height: auto; transition: transform .78s var(--ease) }
-.zoom {
-  position: absolute;
-  inset: auto 18px 18px auto;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgb(20 9 15 / 60%);
-  font-size: 15px;
-  pointer-events: none;
-  transition: opacity .25s ease, transform .3s var(--ease);
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px) }
+  to { opacity: 1; transform: translateY(0) }
 }
-.photo:focus-visible, .stage:focus-visible { outline-offset: -6px; outline: 3px solid white }
 
-/* Two actual paths from M3, still until the reader separates the letters. */
+/* The drawing stays assembled without JavaScript and for reduced motion. */
 .idea, .size-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -135,13 +103,12 @@ nav a::after, .treatment button::after {
 .story h2 { margin-bottom: .32em; font-size: min(7.05vw, 117px); letter-spacing: -.018em }
 .story p { max-width: 39ch }
 .story p + p { margin-top: 1em }
-.study { display: grid; justify-items: center; justify-self: center; width: 100%; row-gap: clamp(14px, 2vw, 32px) }
-.letters { width: min(100%, 630px); overflow: visible }
-.letters path { transition: transform .65s var(--ease) }
-.study[aria-pressed="true"] .letters path:first-child { transform: translate(-92px, 32px) }
-.study[aria-pressed="true"] .letters path:nth-child(2) { transform: translate(92px, -32px) }
-.study[aria-pressed="false"] .i-join, .study[aria-pressed="true"] .i-spread { display: none }
-.study-action, .text-control { gap: .55em }
+.letters { width: min(100%, 630px); justify-self: center; overflow: visible; --apart: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .letters path:first-child { transform: translate(calc(-92px * var(--apart)), calc(32px * var(--apart))) }
+  .letters path:last-child { transform: translate(calc(92px * var(--apart)), calc(-32px * var(--apart))) }
+}
+.text-control { gap: .55em }
 
 /* Print proofs and pixel-size samples. */
 .palette { background: var(--paper); padding-block: calc(var(--space)*.76) 0 }
@@ -160,7 +127,7 @@ nav a::after, .treatment button::after {
   justify-content: space-between;
 }
 .proofs figcaption span:last-child { letter-spacing: .03em; font-variant-numeric: tabular-nums }
-.plum, .scale.flipped, .endcard, footer { background: var(--plum); color: white }
+.plum, .scale.flipped, .endcard { background: var(--plum); color: white }
 .white { background: white; color: var(--plum) }
 .scale { background: var(--paper); transition: color .3s, background-color .3s }
 .size-layout { padding-block: clamp(68px, 6.75vw, 132px) }
@@ -173,28 +140,38 @@ nav a::after, .treatment button::after {
 .i-reverse { transition: transform .4s var(--ease) }
 .flipped .i-reverse { transform: rotate(180deg) }
 
-/* Six enhanced stills, displayed at their full aspect ratio. */
+/* Three frames share a single, fixed credit in the upper-left corner. */
 .screen { background: var(--night); color: white; padding-block: calc(.82*var(--space)) }
-.viewer { position: relative }
-.stage, .big-shot { display: block; width: 100%; aspect-ratio: 16/9; position: relative; background: black; touch-action: pan-y pinch-zoom }
+.viewer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(15px, 1.6vw, 28px);
+}
+.stage {
+  position: relative;
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 16/9;
+  touch-action: pan-y pinch-zoom;
+  background: black;
+  overflow: hidden;
+}
+.shot, .stage::after { position: absolute; inset: 0 }
+.shot { opacity: 0; transition: opacity 0s .32s }
+.shot[aria-hidden="false"] { opacity: 1; z-index: 1; transition: opacity .32s ease }
 .still { width: 100%; height: 100%; object-fit: contain }
-[data-frame-name]::before {
+.stage::after {
   content: "";
-  position: absolute;
-  inset: 0;
+  z-index: 2;
   pointer-events: none;
   background: radial-gradient(ellipse 53% 47% at 15% 7%, #07030991, transparent);
 }
-[data-frame-name="game"]::before, [data-frame-name="pool"]::before { content: none }
-[data-frame-name="leap"]::before {
-  background: radial-gradient(ellipse 31% 40% at 14% 92%, #080409e3, transparent);
-}
 .credit {
-  --x: 5%;
-  --y: 8.88%;
   position: absolute;
-  top: var(--y);
-  left: var(--x);
+  z-index: 3;
+  top: 8.88%;
+  left: 5%;
   width: 25%;
   pointer-events: none;
   color: white;
@@ -202,41 +179,39 @@ nav a::after, .treatment button::after {
 .credit .logo { width: 100% }
 .credit .mark, [data-style="symbol"] .credit .logo { display: none }
 [data-style="symbol"] .credit .mark { display: block; width: 18% }
-[data-frame-name="pool"] .credit { color: var(--plum); top: auto; bottom: 33%; width: 23% }
-[data-frame-name="leap"] .credit { top: auto; bottom: var(--y); width: 21% }
-.viewer .controls, .steps, .strip, .treatment, .dialog-foot, .dialog-head {
-  display: flex; align-items: center; justify-content: space-between;
-}
-.viewer .controls { margin-block: clamp(10px, 1.3vw, 22px) }
-.treatment { gap: clamp(20px, 2.2vw, 42px) }
+.treatment { gap: clamp(20px, 2.2vw, 42px); justify-self: start }
 .treatment button { position: relative; min-height: 44px; color: #cfc9cc; transition: color .2s }
 .treatment button[aria-pressed="true"] { color: white }
+.treatment button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .35em;
+  background: currentColor;
+  height: 1.5px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .32s var(--ease);
+}
 .treatment button[aria-pressed="true"]::after { transform: scaleX(1) }
-.steps, .dialog-foot { gap: .6em; font-variant-numeric: tabular-nums }
-.steps button, .lightbox button:not(.switch) { width: 44px; height: 44px; display: grid; place-items: center }
-.dialog-head .caption { margin-right: auto }
-.switch { margin-right: clamp(12px, 2vw, 32px); min-height: 44px; text-decoration: underline; text-underline-offset: .28em }
-.dialog-head { gap: 8px }
-.steps, .close { margin-right: -9px }
-.steps .icon, .lightbox .icon { width: 25px; height: 25px }
-.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(5px, .82vw, 16px) }
+.strip {
+  justify-self: end;
+  width: clamp(300px, 36%, 506px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, .76vw, 14px);
+}
 .strip button { display: block; opacity: .63; position: relative; transition: opacity .3s }
-.strip button[aria-pressed="true"] { opacity: 1 }
-.strip button[aria-pressed="true"]::after { position: absolute; content: ""; inset: 0; border: 2px solid white }
+.strip button[aria-selected="true"] { opacity: 1 }
+.strip button[aria-selected="true"]::after { position: absolute; content: ""; inset: 0; border: 2px solid white }
 .strip img { width: 100%; height: auto }
-@media (min-width: 1001px) {
-  .viewer {
-    --film-gap: clamp(8px, .76vw, 14px);
-    display: grid;
-    /* Six 16:9 thumbnails and five gaps span the exact height of the hero frame. */
-    grid-template-columns: 1fr calc((100% - 9.888889 * var(--film-gap)) / 7);
-    column-gap: var(--film-gap);
-  }
-  .strip { grid-area: 1 / 2; grid-template-columns: 1fr; gap: var(--film-gap) }
-  .viewer .controls { grid-column: 1 / -1; margin-bottom: 0 }
+@media (min-width: 761px) {
+  /* Leave room below the 16:9 shot for the controls on short screens. */
+  .screen .wrap { max-width: max(700px, 144svh) }
 }
 
 /* Wardrobe, equipment and desk. */
+.photo { overflow: hidden }
+.photo img { width: 100%; height: auto }
 .crew { padding-top: var(--space) }
 .crew .lead { grid-template-columns: 1.5fr 1fr }
 .crew h2 { font-size: clamp(62px, 6.15vw, 114px) }
@@ -249,46 +224,13 @@ nav a::after, .treatment button::after {
 .endcard { text-align: center; display: grid; place-items: center; gap: clamp(48px, 6vw, 120px); padding: var(--space) 20px }
 .endcard h2 { font-size: clamp(52px, 8.5vw, 170px) }
 .endcard .logo { width: min(64vw, 360px) }
-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge) max(28px, env(safe-area-inset-bottom)) }
-footer span { font-weight: 430; color: #e0d6dc }
-
-/* An uncluttered view for presenting a photograph on a call. */
-html:has(dialog[open]) { overflow: hidden }
-dialog {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  padding: 0;
-  background: #0e0a0c;
-  color: white;
-  overscroll-behavior: contain;
-}
-dialog::backdrop { background: #0e0a0c }
-.lightbox { --bar: clamp(56px, 8vh, 84px); display: grid; grid-template-rows: var(--bar) 1fr var(--bar); align-items: center; height: 100%; margin-inline: auto; width: 100% }
-.dialog-head { padding-inline: var(--gutter) }
-.dialog-foot { justify-content: center; gap: 1.5em }
-.object { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; height: 100%; min-height: 0; container-type: size; touch-action: pan-y pinch-zoom; cursor: zoom-out }
-.object > img { width: 100%; height: 100%; object-fit: contain }
-.big-shot { width: min(100vw, (100dvh - 2 * var(--bar)) * 16 / 9); width: min(100cqw, 177.77778cqh) }
 @media (hover: hover) {
-  .zoom { opacity: 0; transform: scale(.87) }
-  :is(.photo, .stage):is(:hover, :focus-visible) .zoom { opacity: 1; transform: scale(1) }
-  .photo:not(.cover-photo):hover img { transform: scale(1.022) }
-  nav a:hover::after { transform: scaleX(1) }
   .explore:hover .icon { transform: translateY(4px) }
-  footer a:hover .icon { transform: translateY(-4px) }
-  button[data-step="1"]:hover .icon { transform: translateX(4px) }
-  button[data-step="-1"]:hover .icon { transform: translateX(-4px) }
   .treatment button:hover { color: white }
   .strip button:hover, .strip button:focus-visible { opacity: 1 }
-  .study:hover .study-action span, .text-control:hover { text-decoration: underline; text-underline-offset: .27em }
+  .text-control:hover { text-decoration: underline; text-underline-offset: .27em }
 }
 @media (min-width: 761px) and (max-width: 1000px) {
-  .cover nav { width: 87% }
-  .cover-art { padding-block: 18px }
-  .cover nav a { font-size: 14px }
   .lead { grid-template-columns: 1fr 1fr }
   .sizes { gap: 8px }
   .sizes figcaption { font-size: 14px }
@@ -296,22 +238,13 @@ dialog::backdrop { background: #0e0a0c }
 }
 @media (max-width: 760px) {
   :root { --edge: 6vw; --space: clamp(65px, 15vw, 100px); --gutter: 6vw }
-  .cover { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0 }
-  .cover-art { grid-area: 1 / 1; min-height: clamp(370px, 52svh, 530px); gap: 23px; padding-block: 12px 16px }
-  .cover nav { width: min(88%, 455px) }
-  .cover nav a, .explore { font-size: 14px }
-  .cover h1 { gap: clamp(18px, 3svh, 34px) }
-  .cover .mark { width: clamp(98px, 13.5svh, 164px) }
-  .cover .lettering { width: min(67vw, 338px) }
-  .cover-photo { grid-area: 2 / 1; height: clamp(80vw, 48svh, 129vw) }
-  .cover .cover-photo img { object-position: 50% 44% }
+  .cover .mark { width: 50% }
   .lead, .idea, .size-layout, .crew .lead, .paper-layout { grid-template-columns: 1fr }
   .idea, .size-layout { gap: 48px }
   .idea h2, h2 { font-size: clamp(54px, 13.5vw, 87px) }
   .idea h2 { font-size: min(14.4vw, 92px) }
   .idea .story p, .lead p, .paper-copy p, .size-layout p { max-width: 46ch }
   .letters { width: min(100%, 448px) }
-  .study { row-gap: 8px }
   .lead { gap: 20px; padding-bottom: 32px }
   .proofs { grid-template-columns: 1fr }
   .proofs figure { height: clamp(209px, 56vw, 340px); padding-bottom: 16px }
@@ -319,15 +252,11 @@ dialog::backdrop { background: #0e0a0c }
   .size-layout { gap: 28px; padding-block: var(--space) }
   .sizes { width: min(100%, 440px); margin: 0 auto }
   .sizes figcaption { font-size: 13px }
-  .viewer { margin-inline: calc(-1 * var(--edge)) }
-  .controls, .strip { margin-inline: var(--edge) }
+  .viewer { grid-template-columns: 1fr; gap: 10px }
+  .stage { width: 100vw; margin-inline: calc(-1 * var(--edge)) }
   .credit { width: 31% }
-  [data-frame-name="pool"] .credit, [data-frame-name="leap"] .credit { width: 26% }
-  .treatment, .steps { font-size: 14px }
-  .steps { gap: 3px }
-  .steps .icon { width: 22px; height: 22px }
-  .zoom { inset: auto 9px 9px auto; width: 35px; height: 35px; font-size: 13px }
-  .strip { grid-template-columns: repeat(3, 1fr); gap: 7px }
+  .treatment { font-size: 14px; justify-self: center; gap: 28px }
+  .strip { width: min(100%, 490px); justify-self: center; gap: 7px }
   .crew h2 { font-size: clamp(56px, 12.6vw, 82px) }
   .wardrobe { grid-template-columns: 1fr 1fr; gap: 6px }
   .wardrobe .shirt { grid-column: 1 / 3; grid-row: 1; aspect-ratio: 1.77 }
@@ -341,20 +270,10 @@ dialog::backdrop { background: #0e0a0c }
   .endcard { padding-inline: 0 }
   .endcard h2 { font-size: clamp(35px, 10.45vw, 76px) }
   .endcard .logo { width: min(57%, 280px) }
-  footer, footer a { font-size: 13px }
-  footer { gap: 10px; padding-bottom: max(18px, env(safe-area-inset-bottom)) }
-  footer a { white-space: nowrap; gap: .4em }
-  .dialog-head { padding-inline: 5vw }
 }
 @media (max-width: 380px) {
-  .cover nav a, .explore { font-size: 13px }
-  .cover-art { min-height: 342px; gap: 12px }
   .sizes { gap: 4px }
-  .sizes figcaption, footer span { font-size: 12px }
-  footer span { max-width: 19ch }
-  .treatment { gap: 14px }
-  .dialog-head { font-size: 13px }
-  .switch { margin-right: 4px }
+  .sizes figcaption { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

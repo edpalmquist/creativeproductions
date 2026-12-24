@@ -1,12 +1,77 @@
 const find = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-const study = find(".study");
-study.addEventListener("click", () => {
-  const apart = study.getAttribute("aria-pressed") !== "true";
-  study.setAttribute("aria-pressed", apart);
-  study.querySelector(".study-action span").textContent = apart ? "Bring together" : "Pull apart";
+const idea = find(".idea");
+const letters = find(".letters");
+let pending = false;
+
+// Tie the two paths to scroll position, so reversing mid-motion immediately
+// unwinds the same move. The drawing sits below the story on narrow screens.
+function positionLetters() {
+  pending = false;
+  if (reduced.matches) {
+    letters.style.removeProperty("--apart");
+    return;
+  }
+  const rect = letters.getBoundingClientRect();
+  const center = rect.top + rect.height / 2;
+  const height = window.innerHeight;
+  const start = height * .92;
+  const finish = Math.min(height * .70, Math.max(height * .5, center - idea.getBoundingClientRect().top));
+  const t = Math.min(1, Math.max(0, (center - finish) / (start - finish)));
+  const apart = (t * t * (3 - 2 * t)).toFixed(4);
+  if (letters.style.getPropertyValue("--apart") !== apart) letters.style.setProperty("--apart", apart);
+}
+
+function scheduleLetters() {
+  if (!pending && !reduced.matches) {
+    pending = true;
+    requestAnimationFrame(positionLetters);
+  }
+}
+positionLetters();
+window.addEventListener("scroll", scheduleLetters, { passive: true });
+window.addEventListener("resize", scheduleLetters);
+window.addEventListener("pageshow", scheduleLetters);
+new ResizeObserver(scheduleLetters).observe(idea);
+
+// Play each supporting entrance once. Only the letter study scrubs in reverse.
+const entrances = new Map();
+const observer = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    const { transform, delay } = entrances.get(target);
+    entrances.delete(target);
+    if (reduced.matches) continue;
+    target.animate(
+      [{ opacity: 0, transform }, { opacity: 1, transform: "none" }],
+      { duration: 760, delay, easing: "cubic-bezier(.22,.72,.2,1)", fill: "backwards" },
+    );
+  }
 });
+
+function enter(selector, transform, delay = 0, stagger = 0) {
+  all(selector).forEach((element, index) => {
+    entrances.set(element, { transform, delay: delay + index * stagger });
+    observer.observe(element);
+  });
+}
+enter(".story, .lead h2", "translateX(max(-4vw, -42px))");
+enter(".lead p, .paper-copy", "translateX(min(4vw, 42px))", 80);
+enter(".proofs .logo", "scale(.87)", 40, 90);
+enter(".size-layout > div:first-child, .endcard h2", "translateY(26px)");
+enter(".sizes figure", "translateY(22px)", 0, 70);
+enter(".stage", "translateY(20px) scale(.975)");
+enter(".wardrobe img", "scale(1.1)", 0, 75);
+enter(".cards img, .pens img", "scale(1.085)");
+enter(".endcard .logo", "translateY(16px) scale(.94)", 110);
+reduced.addEventListener("change", () => {
+  positionLetters();
+  if (reduced.matches) find("main").getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+});
+
 const reverse = find(".reverse");
 reverse.addEventListener("click", () => {
   reverse.setAttribute("aria-pressed", find(".scale").classList.toggle("flipped"));
@@ -16,134 +81,51 @@ const viewer = find(".viewer");
 const stage = find(".stage");
 const frames = all("[data-frame]");
 const treatments = all(".treatment button");
-const dialog = find("dialog");
-const swap = find(".switch");
-const object = find(".object");
-const goods = [...new Map(all("[data-photo]").map(button => [button.dataset.photo, button])).values()];
-const credit = find(".credit");
 let frame = 0;
-let product = 0;
-let showingFrames = false;
 
-function setFrame(index) {
-  frame = (index + frames.length) % frames.length;
-  const selected = frames[frame];
-  frames.forEach(item => item.setAttribute("aria-pressed", item === selected));
-  const image = stage.querySelector("img");
-  image.alt = selected.querySelector("img").alt;
-  image.srcset = selected.dataset.srcset;
-  image.src = "/branding/" + selected.dataset.frame + ".webp";
-  stage.dataset.frameName = selected.dataset.frame;
-  stage.setAttribute("aria-label", "Enlarge " + selected.dataset.title);
-  find(".position").textContent = (frame + 1) + " / " + frames.length;
-  keepShotVisible();
-}
-
-// A thumbnail may still be on screen after the logo above it has scrolled out.
 function keepShotVisible() {
-  if (dialog.open) return;
-  const bounds = stage.getBoundingClientRect();
-  if (bounds.top < -2 || bounds.bottom > window.innerHeight + 2) {
-    const fits = viewer.getBoundingClientRect().height <= window.innerHeight;
-    (fits ? viewer : stage).scrollIntoView({ block: "center" });
+  const bounds = viewer.getBoundingClientRect();
+  if (bounds.height <= window.innerHeight && (bounds.top < -2 || bounds.bottom > window.innerHeight + 2)) {
+    viewer.scrollIntoView({ block: "center" });
   }
 }
 
-function setStyle(style) {
-  viewer.dataset.style = style;
-  treatments.forEach(button => button.setAttribute("aria-pressed", button.dataset.style === style));
-  swap.textContent = style === "full" ? "Show symbol" : "Show full logo";
-  if (dialog.open && showingFrames) object.firstElementChild.dataset.style = style;
+function setFrame(index, focus = false) {
+  frame = (index + frames.length) % frames.length;
+  frames.forEach((tab, i) => {
+    tab.setAttribute("aria-selected", i === frame);
+    tab.tabIndex = i === frame ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).setAttribute("aria-hidden", i !== frame);
+  });
+  if (focus) frames[frame].focus({ preventScroll: true });
   keepShotVisible();
 }
-swap.addEventListener("click", () => setStyle(viewer.dataset.style === "full" ? "symbol" : "full"));
 
-function updateDialog() {
-  const item = showingFrames ? frames[frame] : goods[product];
-  const image = new Image();
-  image.alt = item.querySelector("img").alt;
-  if (showingFrames) {
-    // Keep the exact same position and logo treatment in the enlarged view.
-    const shot = document.createElement("div");
-    shot.className = "big-shot";
-    shot.dataset.frameName = item.dataset.frame;
-    shot.dataset.style = viewer.dataset.style;
-    image.className = "still";
-    image.src = "/branding/" + item.dataset.frame + ".webp";
-    shot.append(image, credit.cloneNode(true));
-    object.replaceChildren(shot);
-  } else {
-    image.src = item.querySelector("img").src;
-    object.replaceChildren(image);
-  }
-  find(".caption").textContent = item.dataset.title;
-  find(".index").textContent = showingFrames
-    ? find(".position").textContent
-    : (product + 1) + " / " + goods.length;
-}
-
-function openView(mode, index = 0) {
-  showingFrames = mode === "frames";
-  swap.hidden = !showingFrames;
-  product = index;
-  updateDialog();
-  dialog.showModal();
-}
-function step(delta) {
-  if (dialog.open && !showingFrames) {
-    product = (product + delta + goods.length) % goods.length;
-  } else {
-    setFrame(frame + delta);
-  }
-  if (dialog.open) updateDialog();
-}
-
-all("[data-photo]").forEach(button => button.addEventListener("click", () => {
-  openView("crew", goods.findIndex(item => item.dataset.photo === button.dataset.photo));
+frames.forEach((tab, i) => tab.addEventListener("click", () => setFrame(i)));
+treatments.forEach(button => button.addEventListener("click", () => {
+  viewer.dataset.style = button.dataset.style;
+  treatments.forEach(item => item.setAttribute("aria-pressed", item === button));
+  keepShotVisible();
 }));
-stage.addEventListener("click", () => openView("frames"));
-frames.forEach((button, i) => button.addEventListener("click", () => setFrame(i)));
-treatments.forEach(button => button.addEventListener("click", () => setStyle(button.dataset.style)));
-all("[data-step]").forEach(button => button.addEventListener("click", () => step(Number(button.dataset.step))));
-find(".close").addEventListener("click", () => dialog.close());
-object.addEventListener("click", () => dialog.close());
-dialog.addEventListener("close", () => object.replaceChildren());
 
-function handleArrows(event) {
+find(".strip").addEventListener("keydown", event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const destinations = { ArrowLeft: frame - 1, ArrowRight: frame + 1, Home: 0, End: frames.length - 1 };
+  if (!Object.hasOwn(destinations, event.key)) return;
   event.preventDefault();
-  step(event.key === "ArrowLeft" ? -1 : 1);
-  if (event.target.hasAttribute("data-frame")) frames[frame].focus({ preventScroll: true });
-}
-viewer.addEventListener("keydown", handleArrows);
-dialog.addEventListener("keydown", handleArrows);
+  setFrame(destinations[event.key], true);
+});
 
-// Leave vertical scrolling and pinch zoom to the browser. Suppress the click
-// from a swipe so that changing frames doesn't also open or close the viewer.
-for (const target of [stage, object]) {
-  let start;
-  let swiped = false;
-  target.addEventListener("touchstart", event => {
-    start = event.touches.length === 1 ? event.touches[0] : null;
-    swiped = false;
-  }, { passive: true });
-  target.addEventListener("touchend", event => {
-    if (!start || event.touches.length) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - start.clientX;
-    const dy = end.clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > Math.max(42, 1.5 * Math.abs(dy))) {
-      swiped = true;
-      step(dx < 0 ? 1 : -1);
-    }
-  }, { passive: true });
-  target.addEventListener("click", event => {
-    if (swiped && event.detail) {
-      event.stopImmediatePropagation();
-      event.preventDefault();
-      swiped = false;
-    }
-  }, true);
-}
+// A horizontal swipe changes the frame without trapping vertical scroll or pinch zoom.
+let start;
+stage.addEventListener("touchstart", event => {
+  start = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+stage.addEventListener("touchend", event => {
+  if (!start || event.touches.length) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > Math.max(42, 1.5 * Math.abs(dy))) setFrame(frame + (dx < 0 ? 1 : -1));
+}, { passive: true });

@@ -54,10 +54,29 @@ test("the first look uses M3 and the existing lettering, without changing other 
   assert.doesNotMatch(pitch, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b|data:video|<form/);
 });
 
-test("the reel uses six 4K frames with smaller responsive images and thumbnails", () => {
-  const frames = [...page("branding/").matchAll(/data-frame="(\w+)"/g)].map(m => m[1]);
-  assert.equal(new Set(frames).size, 6);
+test("the pitch opens on the mark, has no lightboxes and closes on the full logo", () => {
+  const pitch = page("branding/");
+  const cover = pitch.match(/<header[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(cover, /<nav|<img|data-photo|<button/);
+  assert.match(cover, /class="mark".*?class="lettering"/s);
+  assert.deepEqual([...pitch.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), ["#idea"]);
+  assert.doesNotMatch(pitch, /<footer|<dialog|Enlarge |Pull apart|Back to top|Identity proposal|data-step|class="zoom"/i);
+  assert.match(pitch, /<svg class="letters"[^>]*role="img"/);
+  assert.match(pitch, /class="endcard"[\s\S]*?class="logo"[\s\S]*?<\/section>\s*<\/main>\s*<\/body>/);
+  assert.equal(pitch.match(/data-photo="shirt"/g).length, 1);
+  assert.match(pitch, /data-style="full" aria-pressed="true">Full logo/);
+  assert.match(pitch, /data-style="symbol" aria-pressed="false">Symbol/);
+});
+
+test("the three reel tabs use the selected 4K frames, responsive images and thumbnails", () => {
+  const pitch = page("branding/");
+  const frames = [...pitch.matchAll(/data-frame="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(frames, ["puppy", "landing", "moat"]);
+  assert.equal(pitch.match(/class="credit"/g).length, 1);
+  assert.ok(!readdirSync(out + "branding").some(name => /^(game|leap|pool)[.-]/.test(name)));
   for (const frame of frames) {
+    assert.ok(pitch.includes('aria-controls="shot-' + frame + '"'));
+    assert.ok(pitch.includes('id="shot-' + frame + '" role="tabpanel" aria-labelledby="tab-' + frame + '"'));
     for (const [suffix, width] of [["", 3840], ["-small", 1280], ["-thumb", 384]]) {
       const file = out + "branding/" + frame + suffix + ".webp";
       const bytes = readFileSync(file);
