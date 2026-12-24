@@ -9,19 +9,19 @@ const frames = [
   ["moat", "Moat", "An alligator emerges from the water onto a sunny front lawn."],
 ];
 
-const goods = {
-  shirt: "A crew member adjusting a light stand in a plum shirt with the full white Creative Productions logo across the back.",
-  cap: "A cream cap embroidered with the plum symbol on a black equipment case.",
-  bottle: "A white water bottle with the plum symbol and a matching cap on set.",
-  cards: "Two stacks of textured business cards, the white symbol on plum and the name printed in plum on white.",
-  pens: "White and plum pens with contrasting symbols beside the clips.",
-};
+// Source order follows the phone gallery. The wide photographs center each desktop row.
+const goods = [
+  { name: "shirt", alt: "A crew member adjusting a light stand in a plum shirt with the full white Creative Productions logo across the back." },
+  { name: "cards", alt: "Two stacks of textured business cards, the white symbol on plum and the name printed in plum on white." },
+  { name: "bottle", alt: "A white water bottle with the plum symbol and a matching cap on set." },
+  { name: "pens", file: "pens-wide", width: 1672, height: 941, alt: "White and plum pens with contrasting symbols beside the clips." },
+  { name: "cap", alt: "A cream cap embroidered with the plum symbol on a black equipment case." },
+  { name: "office", alt: "The Creative Productions logo in raised ivory letters on a plum wall behind a sunlit reception desk." },
+];
 
-const icons = {
-  down: "M12 3v18m-8-8 8 8 8-8",
-  reverse: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM12 2v20",
-};
-const icon = name => `<svg class="icon i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="${icons[name]}"/>${name === "reverse" ? '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 1 0 0 20Z"/>' : ""}</svg>`;
+const reverseIcon = `<svg class="icon i-reverse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+  <circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M12 2a10 10 0 1 0 0 20Z"/>
+</svg>`;
 
 const svg = 'xmlns="http://www.w3.org/2000/svg"';
 const boxes = { mark: "60 8 214 274", logo: "119 0 1763 290" };
@@ -41,11 +41,10 @@ function shotSource(stem) {
   return `/branding/${stem}-small.webp 1280w, /branding/${stem}.webp 3840w`;
 }
 
-function photo(name) {
-  const size = name === "pens" ? 'width="1536" height="1024"' : 'width="1122" height="1402"';
+function photo({ name, file = name, width = 1122, height = 1402, alt }) {
   return `<figure class="photo ${name}" data-photo="${name}">
-          <img src="/branding/${name}.webp" ${size} alt="${goods[name]}" loading="lazy" decoding="async">
-        </figure>`;
+        <img src="/branding/${file}.webp" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">
+      </figure>`;
 }
 
 function page(m3, lettering, fonts, assets) {
@@ -80,10 +79,13 @@ function page(m3, lettering, fonts, assets) {
   ${originals(m3, lettering)}
   <header class="cover">
     <h1>
-      <span class="sr">Creative Productions — Visual identity</span>
+      <span class="sr">Creative Productions</span>
       ${artwork("logo")}
+      <span class="cover-title">Visual Identity</span>
     </h1>
-    <a class="explore" href="#idea">Explore the identity ${icon("down")}</a>
+    <a class="explore" href="#idea" aria-label="Scroll to the idea behind the logo">
+      <span class="scroll-cue" aria-hidden="true"></span>
+    </a>
   </header>
   <main>
     <section class="idea wrap" id="idea" aria-labelledby="idea-title">
@@ -97,21 +99,15 @@ function page(m3, lettering, fonts, assets) {
       </svg>
     </section>
 
-    <section class="palette" id="logo" aria-labelledby="logo-title">
-      <div class="wrap lead">
-        <h2 id="logo-title">Plum &amp; white.</h2>
-        <p>Deep plum looks almost black in a dark screening room. On paper, you see the warmth in it. One ink carries the whole logo, right down to the open A.</p>
-      </div>
-      <div class="proofs">
-        <figure class="plum">
-          ${artwork("logo")}
-          <figcaption><span>White on plum</span><span>#290F1F</span></figcaption>
-        </figure>
-        <figure class="white">
-          ${artwork("logo")}
-          <figcaption><span>Plum on white</span><span>#FFFFFF</span></figcaption>
-        </figure>
-      </div>
+    <section class="proofs" id="logo" aria-label="Logo color treatments">
+      <figure class="plum">
+        ${artwork("logo")}
+        <figcaption><span>White on plum</span><span>#290F1F</span></figcaption>
+      </figure>
+      <figure class="white">
+        ${artwork("logo")}
+        <figcaption><span>Plum on white</span><span>#FFFFFF</span></figcaption>
+      </figure>
     </section>
 
     <section class="scale" aria-labelledby="scale-title">
@@ -119,7 +115,7 @@ function page(m3, lettering, fonts, assets) {
         <div>
           <h2 id="scale-title">Small roles.</h2>
           <p>The full name belongs on a bid. The symbol fits smaller spaces, from a profile picture down to a 16-pixel browser tab.</p>
-          <button type="button" class="reverse text-control" aria-pressed="false">${icon("reverse")}Reverse colors</button>
+          <button type="button" class="reverse text-control" aria-pressed="false">${reverseIcon}Reverse colors</button>
         </div>
         <div class="sizes">
           ${[16, 32, 64, 128].map(n => `<figure>
@@ -133,54 +129,27 @@ function page(m3, lettering, fonts, assets) {
       </div>
     </section>
 
-    <section class="screen" id="screen" aria-labelledby="screen-title">
-      <div class="wrap">
-        <div class="lead">
-          <h2 id="screen-title">In the picture.</h2>
-          <p>Give the full name the first frame of the reel. For a quick cut on social, the symbol can sit in the corner and leave the action to the talent.</p>
+    <section class="screen" id="screen" aria-label="Logo on shots from the sizzle reel" aria-roledescription="carousel">
+      <div class="viewer" data-style="full">
+        <div class="stage">
+          ${frames.map(([name, , alt], i) => `<div class="shot" id="shot-${name}" role="tabpanel" aria-labelledby="tab-${name}" aria-hidden="${i !== 0}">
+            <img class="still" src="/branding/${name}.webp" srcset="${shotSource(name)}" sizes="(min-width: 1920px) 1920px, 100vw" alt="${alt}" width="3840" height="2160" loading="lazy">
+          </div>`).join("")}
+          <span class="credit">${artwork("logo")}${artwork("mark")}</span>
+          <button class="playback" type="button" aria-label="Pause slideshow"></button>
+          <div class="dots" role="tablist" aria-label="Select a shot">
+            ${frames.map(([name, title], i) => `<button type="button" role="tab" id="tab-${name}" data-frame="${name}" aria-controls="shot-${name}" aria-label="${title}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"></button>`).join("")}
+          </div>
         </div>
-        <div class="viewer" role="group" aria-label="Logo on shots from the sizzle reel" data-style="full">
-          <div class="stage">
-            ${frames.map(([name, , alt], i) => `<div class="shot" id="shot-${name}" role="tabpanel" aria-labelledby="tab-${name}" aria-hidden="${i !== 0}">
-              <img class="still" src="/branding/${name}.webp" srcset="${shotSource(name)}" sizes="(max-width: 760px) 100vw, (min-width: 1637px) 1080px, 66vw" alt="${alt}" width="3840" height="2160" loading="lazy">
-            </div>`).join("")}
-            <span class="credit">${artwork("logo")}${artwork("mark")}</span>
-          </div>
-          <div class="treatment" role="group" aria-label="Logo on the frame">
-            <button type="button" data-style="full" aria-pressed="true">Full logo</button>
-            <button type="button" data-style="symbol" aria-pressed="false">Symbol</button>
-          </div>
-          <div class="strip" role="tablist" aria-label="Select a shot">
-            ${frames.map(([name, title], i) => `<button type="button" role="tab" id="tab-${name}" data-frame="${name}" aria-controls="shot-${name}" aria-label="${title}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
-              <img src="/branding/${name}-thumb.webp" srcset="/branding/${name}-thumb.webp 384w, /branding/${name}-small.webp 1280w" sizes="(max-width: 760px) min(29vw, 159px), (min-width: 1637px) 345px, 22vw" width="384" height="216" loading="lazy" alt="">
-            </button>`).join("")}
-          </div>
+        <div class="treatment" role="group" aria-label="Logo on the frame">
+          <button type="button" data-style="full" aria-pressed="true">Full logo</button>
+          <button type="button" data-style="symbol" aria-pressed="false">Symbol</button>
         </div>
       </div>
     </section>
 
-    <section class="crew" id="crew" aria-labelledby="crew-title">
-      <div class="wrap lead">
-        <h2 id="crew-title">Who’s with production?</h2>
-        <p>The back of a crew shirt answers that from across the set. Up close, a few stitches on a cap or a single color on a bottle do the trick.</p>
-      </div>
-      <div class="wardrobe">
-        ${photo("cap")}
-        ${photo("shirt")}
-        ${photo("bottle")}
-      </div>
-    </section>
-    <section class="stationery" aria-labelledby="paper-title">
-      <div class="wrap paper-layout">
-        ${photo("cards")}
-        <div class="pen-story">
-          <div class="paper-copy">
-            <h2 id="paper-title">Keep the pen.</h2>
-            <p>The card makes the introduction. The pen is the one that finds its way onto the next shoot.</p>
-          </div>
-          ${photo("pens")}
-        </div>
-      </div>
+    <section class="gallery" id="crew" aria-label="Crew gear, stationery and office signage">
+      ${goods.map(photo).join("\n      ")}
     </section>
 
     <section class="endcard" aria-labelledby="close-title">
@@ -196,7 +165,7 @@ function page(m3, lettering, fonts, assets) {
 export async function buildBranding(out, catalog, fonts) {
   const dir = out + "/branding";
   mkdirSync(dir, { recursive: true });
-  const files = [...Object.keys(goods), ...frames.flatMap(([name]) => [name, name + "-small", name + "-thumb"])];
+  const files = [...goods.map(({ name, file }) => file ?? name), ...frames.flatMap(([name]) => [name, name + "-small"])];
   for (const file of readdirSync(dir)) {
     if (file.endsWith(".webp") && !files.includes(basename(file, ".webp"))) unlinkSync(dir + "/" + file);
     if (/^presentation-[A-Z0-9]{8}\.(css|js)$/.test(file)) unlinkSync(dir + "/" + file);

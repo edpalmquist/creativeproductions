@@ -38,14 +38,6 @@ p { text-wrap: pretty }
 .originals { position: absolute; overflow: hidden; pointer-events: none }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%) }
 .wrap { margin-inline: auto; width: min(88%, 1440px) }
-.lead {
-  display: grid;
-  grid-template-columns: 1.18fr 1fr;
-  align-items: end;
-  gap: var(--gutter);
-  padding-bottom: clamp(38px, 4vw, 72px);
-}
-.lead p { max-width: 44ch; padding-bottom: .1em }
 
 /* The same horizontal logo fills the space between the page margins on phones. */
 .cover {
@@ -64,6 +56,18 @@ p { text-wrap: pretty }
   padding-block: 18px;
 }
 .cover .logo { width: 100%; height: auto }
+.cover-title {
+  display: block;
+  margin-top: clamp(20px, 2.65vw, 48px);
+  color: #ede4ea;
+  font-size: clamp(12px, 1.18vw, 20px);
+  font-weight: 470;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .24em;
+  padding-left: .24em;
+}
 .explore, .text-control, .treatment {
   display: inline-flex;
   position: relative;
@@ -72,11 +76,34 @@ p { text-wrap: pretty }
   gap: .68em;
   min-height: 44px;
 }
-.explore { grid-row: 3; align-self: end }
-.explore .icon { transition: transform .28s var(--ease) }
+.explore { grid-row: 3; align-self: end; width: 48px; min-height: 48px }
+.scroll-cue {
+  display: flex;
+  justify-content: center;
+  width: 22px;
+  height: 35px;
+  border-radius: 12px;
+  border: 1.5px solid currentColor;
+}
+.scroll-cue::before {
+  content: "";
+  width: 3px;
+  height: 7px;
+  border-radius: 4px;
+  margin-top: 6px;
+  background: currentColor;
+}
 @media (prefers-reduced-motion: no-preference) {
   .cover .logo { animation: focus-in .75s var(--ease) both }
-  .explore { animation: rise .68s .32s var(--ease) both }
+  .cover-title { animation: rise .68s .18s var(--ease) both }
+  .explore { animation: rise .68s .4s var(--ease) both }
+  .scroll-cue::before { animation: scroll-wheel 2.1s ease-in-out .8s infinite }
+}
+@keyframes scroll-wheel {
+  0%, 15% { transform: translateY(0); opacity: 1 }
+  62% { transform: translateY(12px); opacity: 0 }
+  63% { transform: translateY(0); opacity: 0 }
+  88%, 100% { transform: translateY(0); opacity: 1 }
 }
 @keyframes focus-in {
   from { opacity: 0; transform: scale(.89) }
@@ -106,7 +133,6 @@ p { text-wrap: pretty }
 .text-control { gap: .55em }
 
 /* Print proofs and pixel-size samples. */
-.palette { background: var(--paper); padding-block: calc(var(--space)*.76) 0 }
 .proofs { display: grid; grid-template-columns: 1fr 1fr }
 .proofs figure {
   display: grid;
@@ -130,7 +156,7 @@ p { text-wrap: pretty }
 .size-layout p { max-width: 37ch; margin-block: 1em }
 .sizes { display: flex; justify-content: space-between; align-items: center; gap: 12px }
 .sizes figure { display: grid; justify-items: center; align-items: center; grid-template-rows: 128px auto; gap: 26px }
-.sizes figcaption { white-space: nowrap; font-variant-numeric: tabular-nums }
+.sizes figcaption { white-space: nowrap; font-variant-numeric: tabular-nums; transition: opacity .32s ease }
 .sizes [data-count] { display: inline-block; min-width: 2ch; text-align: right }
 .sizes [data-count="128"] { min-width: 3ch }
 .sizes .mark { width: auto }
@@ -138,25 +164,15 @@ p { text-wrap: pretty }
 .flipped .i-reverse { transform: rotate(180deg) }
 
 /* Three frames share a single, fixed credit in the upper-left corner. */
-.screen {
-  background: var(--night);
-  color: white;
-  padding-block: clamp(44px, min(5vw, 7svh), 86px) clamp(30px, min(3.4vw, 5svh), 60px);
-}
-.screen .lead { padding-bottom: clamp(24px, 2.7vw, 46px) }
+.screen { background: var(--night); color: white }
 .viewer {
-  --frame-gap: clamp(12px, 1.25vw, 20px);
+  margin-inline: auto;
+  width: min(100%, 1920px, calc((100svh - 64px) * 16 / 9));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-areas:
-    "shot shot shot tabs"
-    "mode mode mode mode";
-  gap: clamp(6px, .65vw, 12px) var(--frame-gap);
+  justify-items: center;
 }
 .stage {
   position: relative;
-  grid-area: shot;
-  align-self: center;
   width: 100%;
   aspect-ratio: 16/9;
   touch-action: pan-y pinch-zoom;
@@ -171,7 +187,9 @@ p { text-wrap: pretty }
   content: "";
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse 53% 47% at 15% 7%, #07030991, transparent);
+  background:
+    radial-gradient(ellipse 53% 47% at 15% 7%, #07030991, transparent),
+    radial-gradient(ellipse 32% 23% at 50% 104%, #07030980, transparent);
 }
 .credit {
   position: absolute;
@@ -185,7 +203,45 @@ p { text-wrap: pretty }
 .credit .logo { width: 100% }
 .credit .mark, [data-style="symbol"] .credit .logo { display: none }
 [data-style="symbol"] .credit .mark { display: block; width: 18% }
-.treatment { grid-area: mode; gap: clamp(24px, 2vw, 34px); justify-self: center }
+.playback {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  touch-action: pan-y pinch-zoom;
+}
+.playback:focus-visible { outline-offset: -4px }
+.playback:focus-visible::after {
+  content: attr(aria-label);
+  background: #110e10db;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+.dots {
+  position: absolute;
+  z-index: 5;
+  bottom: clamp(0px, 1.15vw, 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
+.dots button {
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 2.4vw, 38px);
+  height: 44px;
+}
+.dots button::before {
+  content: "";
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  filter: drop-shadow(0 1px 2px #0008);
+}
+.dots [aria-selected="true"]::before { background: white }
+.dots button:focus-visible { outline-offset: -3px }
+.treatment { gap: clamp(24px, 2vw, 34px); min-height: 64px }
 .treatment button { position: relative; min-height: 44px; color: #cfc9cc; transition: color .2s }
 .treatment button[aria-pressed="true"] { color: white }
 .treatment button::after {
@@ -199,85 +255,64 @@ p { text-wrap: pretty }
   transition: transform .32s var(--ease);
 }
 .treatment button[aria-pressed="true"]::after { transform: scaleX(1) }
-.strip {
-  grid-area: tabs;
+/* Wide frames are 16:9. Portraits at 4:5 share the same row height. */
+.gallery {
   display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  /* Matching 16:9 gutters keeps all three uncropped frames flush with the shot. */
-  gap: calc(var(--frame-gap) * 9 / 16);
+  grid-template-columns: 9fr 20fr 9fr;
+  grid-template-areas:
+    "cards shirt bottle"
+    "cap   pens  office";
+  gap: clamp(5px, .55vw, 12px);
 }
-.strip button { display: block; min-height: 0; opacity: .68; position: relative; transition: opacity .3s }
-.strip button[aria-selected="true"] { opacity: 1 }
-.strip button[aria-selected="true"]::after { position: absolute; content: ""; inset: 0; border: 2px solid white }
-.strip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
-@media (min-width: 761px) {
-  .screen .wrap { max-width: max(700px, 190svh) }
-}
-
-/* Wardrobe, equipment and desk. */
-.photo { overflow: hidden }
-.photo img { width: 100%; height: auto }
-.crew { padding-top: var(--space) }
-.crew .lead { grid-template-columns: 1.5fr 1fr }
-.crew h2 { font-size: clamp(62px, 6.15vw, 114px) }
-.wardrobe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, .58vw, 14px) }
-.stationery { padding-block: var(--space) }
-.paper-layout { display: grid; grid-template-columns: 5fr 6fr; align-items: center; gap: clamp(40px, 6.4vw, 130px) }
-.paper-copy { padding-block: 0 clamp(34px, 3.7vw, 72px) }
-.paper-copy p { margin-top: 1.15em; max-width: 38ch }
-.paper-copy h2 { font-size: clamp(60px, 6.8vw, 120px) }
+.photo { overflow: hidden; position: relative; aspect-ratio: 4 / 5 }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.shirt { grid-area: shirt }
+.shirt img { object-position: 49% 57% }
+.cards { grid-area: cards }
+.bottle { grid-area: bottle }
+.pens { grid-area: pens }
+.cap { grid-area: cap }
+.office { grid-area: office }
+.shirt, .pens { aspect-ratio: 16 / 9 }
 .endcard { text-align: center; display: grid; place-items: center; gap: clamp(38px, 4.6vw, 88px); padding: calc(.88 * var(--space)) 20px }
 .endcard h2 { font-size: clamp(48px, 7vw, 136px) }
 .endcard .logo { width: min(64vw, 360px) }
 @media (hover: hover) {
-  .explore:hover .icon { transform: translateY(4px) }
   .treatment button:hover { color: white }
-  .strip button:hover, .strip button:focus-visible { opacity: 1 }
   .text-control:hover { text-decoration: underline; text-underline-offset: .27em }
 }
 @media (min-width: 761px) and (max-width: 1000px) {
-  .lead { grid-template-columns: 1fr 1fr }
   .sizes { gap: 8px }
   .sizes figcaption { font-size: 14px }
   .proofs figure { height: 28vw; min-height: 244px }
 }
 @media (max-width: 760px) {
   :root { --edge: 6vw; --space: clamp(65px, 15vw, 100px); --gutter: 6vw }
-  .lead, .idea, .size-layout, .crew .lead, .paper-layout { grid-template-columns: 1fr }
+  .idea, .size-layout { grid-template-columns: 1fr }
   .idea, .size-layout { gap: 48px }
   .idea h2, h2 { font-size: clamp(54px, 13.5vw, 87px) }
   .idea h2 { font-size: min(14.4vw, 92px) }
-  .idea .story p, .lead p, .paper-copy p, .size-layout p { max-width: 46ch }
+  .idea .story p, .size-layout p { max-width: 46ch }
   .letters { width: min(100%, 448px) }
-  .lead { gap: 20px; padding-bottom: 32px }
   .proofs { grid-template-columns: 1fr }
   .proofs figure { height: clamp(209px, 56vw, 340px); padding-bottom: 16px }
   .proofs figcaption { bottom: 18px; font-size: 13px }
   .size-layout { gap: 28px; padding-block: var(--space) }
   .sizes { width: min(100%, 440px); margin: 0 auto }
   .sizes figcaption { font-size: 13px }
-  .viewer { grid-template-columns: 1fr; grid-template-areas: "shot" "mode" "tabs"; gap: 8px }
-  .stage { width: 100vw; margin-inline: calc(-1 * var(--edge)) }
   .credit { width: 31% }
   .treatment { font-size: 14px; gap: 28px }
-  .strip {
-    width: min(100%, 490px);
-    justify-self: center;
-    grid-template-rows: auto;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
+  .dots { bottom: 0 }
+  .dots button::before { width: 10px; height: 10px; border-width: 1.5px }
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "shirt shirt"
+      "cards bottle"
+      "pens  pens"
+      "cap   office";
+    gap: 6px;
   }
-  .strip button { aspect-ratio: 16/9 }
-  .crew h2 { font-size: clamp(56px, 12.6vw, 82px) }
-  .wardrobe { grid-template-columns: 1fr 1fr; gap: 6px }
-  .wardrobe .shirt { grid-column: 1 / 3; grid-row: 1; aspect-ratio: 1.77 }
-  .wardrobe .shirt img { height: 100%; object-fit: cover; object-position: 49% 57% }
-  .paper-copy { padding-bottom: 30px }
-  .paper-layout { gap: 10px }
-  .paper-copy h2 { font-size: clamp(50px, 12.8vw, 84px) }
-  .paper-copy p { margin-top: 20px }
-  .pen-story { display: contents }
-  .paper-copy { grid-row: 1 }
   .endcard { padding-inline: 0 }
   .endcard h2 { font-size: clamp(30px, 9vw, 66px) }
   .endcard .logo { width: min(57%, 280px) }

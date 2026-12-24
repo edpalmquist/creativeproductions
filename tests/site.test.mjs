@@ -45,8 +45,6 @@ test("the first look uses M3 and the existing lettering, without changing other 
     assert.ok(readFileSync(out + "branding/" + file, "utf8").includes(choice.d));
   }
   assert.deepEqual([...pitch.matchAll(/<svg class="mark"[^>]+height="(\d+)"/g)].map(m => +m[1]), [16, 32, 64, 128]);
-  assert.deepEqual(new Set([...pitch.matchAll(/data-photo="(\w+)"/g)].map(m => m[1])),
-    new Set(["shirt", "cap", "cards", "bottle", "pens"]));
   for (const [, link] of pitch.matchAll(/(?:href=|src=|url\()"([/#][^"]+)"/g)) {
     if (link[0] === "#") assert.ok(pitch.includes('id="' + link.slice(1) + '"'), link);
     else assert.ok(existsSync(out + link.slice(1)), link);
@@ -58,6 +56,9 @@ test("the pitch opens with the same horizontal logo at every width and closes on
   const pitch = page("branding/");
   const cover = pitch.match(/<header[\s\S]*?<\/header>/)[0];
   assert.doesNotMatch(cover, /<nav|<img|data-photo|<button/);
+  assert.match(cover, /class="logo"[\s\S]*?class="cover-title">Visual Identity<\/span>/);
+  assert.match(cover, /href="#idea" aria-label="Scroll [^"]+">\s*<span class="scroll-cue" aria-hidden="true">/);
+  assert.doesNotMatch(cover, /Explore the identity|i-down/);
   assert.deepEqual([...cover.matchAll(/<use href="#art-(\w+)"/g)].map(match => match[1]), ["logo"]);
   assert.match(pitch, /<g id="art-logo"><use href="#art-mark"[^>]*\/><use href="#art-lettering"\/><\/g>/);
   assert.deepEqual([...pitch.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), ["#idea"]);
@@ -67,6 +68,26 @@ test("the pitch opens with the same horizontal logo at every width and closes on
   assert.equal(pitch.match(/data-photo="shirt"/g).length, 1);
   assert.match(pitch, /data-style="full" aria-pressed="true">Full logo/);
   assert.match(pitch, /data-style="symbol" aria-pressed="false">Symbol/);
+});
+
+test("the logo colors and six photographic applications are shown without introductory copy", () => {
+  const pitch = page("branding/");
+  const proofs = pitch.match(/<section class="proofs"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.doesNotMatch(proofs, /<h2|<p>/);
+  assert.match(proofs, /White on plum[\s\S]*#290F1F[\s\S]*Plum on white[\s\S]*#FFFFFF/);
+  assert.doesNotMatch(pitch, /Plum &amp; white\.|Who’s with production|Keep the pen\.|crew-title|paper-title|logo-title/);
+  const gallery = pitch.match(/<section class="gallery"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.doesNotMatch(gallery, /<h2|<p>|figcaption|<button|<a\b/);
+  assert.deepEqual([...gallery.matchAll(/data-photo="(\w+)"/g)].map(m => m[1]),
+    ["shirt", "cards", "bottle", "pens", "cap", "office"]);
+  const images = [...gallery.matchAll(/<img src="\/branding\/([\w-]+\.webp)" width="(\d+)" height="(\d+)" alt="[^"]+"/g)];
+  assert.deepEqual(images.map(m => m[1]), ["shirt.webp", "cards.webp", "bottle.webp", "pens-wide.webp", "cap.webp", "office.webp"]);
+  for (const [, file, width, height] of images) {
+    const bytes = readFileSync(out + "branding/" + file);
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ", file);
+    assert.equal(bytes.readUInt16LE(26), Number(width), file);
+    assert.equal(bytes.readUInt16LE(28), Number(height), file);
+  }
 });
 
 test("Small roles captions retain the correct size without animation and for assistive technology", () => {
@@ -80,17 +101,25 @@ test("Small roles captions retain the correct size without animation and for ass
   }
 });
 
-test("the three reel tabs use the selected 4K frames, responsive images and thumbnails", () => {
+test("the reel goes from Small roles to three responsive 4K shots with dot navigation", () => {
   const pitch = page("branding/");
+  const slider = pitch.match(/<section class="screen"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const sections = [...pitch.matchAll(/<section class="(\w+)/g)].map(m => m[1]);
+  assert.deepEqual(sections, ["idea", "proofs", "scale", "screen", "gallery", "endcard"]);
+  assert.doesNotMatch(slider, /<h2|<p>|-thumb|class="strip"/);
+  assert.match(slider, /class="dots" role="tablist"[\s\S]*class="treatment"/);
+  assert.match(slider, /class="playback" type="button" aria-label="Pause slideshow"/);
+  assert.equal(slider.match(/role="tab"[^>]*><\/button>/g).length, 3);
+  assert.equal(slider.match(/aria-selected="true"/g).length, 1);
   const frames = [...pitch.matchAll(/data-frame="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(frames, ["puppy", "landing", "moat"]);
   assert.equal(pitch.match(/class="credit"/g).length, 1);
-  assert.ok(!readdirSync(out + "branding").some(name => /^(game|leap|pool)[.-]/.test(name)));
+  assert.ok(!readdirSync(out + "branding").some(name => /^(game|leap|pool)[.-]|-thumb\.webp$/.test(name)));
   for (const frame of frames) {
     assert.ok(pitch.includes('aria-controls="shot-' + frame + '"'));
     assert.ok(pitch.includes('id="shot-' + frame + '" role="tabpanel" aria-labelledby="tab-' + frame + '"'));
-    assert.ok(pitch.includes(`srcset="/branding/${frame}-thumb.webp 384w, /branding/${frame}-small.webp 1280w"`));
-    for (const [suffix, width] of [["", 3840], ["-small", 1280], ["-thumb", 384]]) {
+    assert.ok(pitch.includes(`srcset="/branding/${frame}-small.webp 1280w, /branding/${frame}.webp 3840w"`));
+    for (const [suffix, width] of [["", 3840], ["-small", 1280]]) {
       const file = out + "branding/" + frame + suffix + ".webp";
       const bytes = readFileSync(file);
       // The lossy WebP VP8 frame places its two little-endian sizes at bytes 26–29.
