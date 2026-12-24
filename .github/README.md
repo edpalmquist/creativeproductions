@@ -2,7 +2,7 @@
 
 The three main pages are `/`, `/about/` and `/contact/`. The logo links home. The homepage selects the full-width or portrait edit of the same silent reel.
 
-The unlinked `/logo/` route shows the round six logo review from `src/identity/parallax/`. Anyone with the URL can view it. Favorites stay in the current browser. Append a study ID such as `#H2` to open an individual mark.
+The unlinked `/logo/` route shows the interlock studies from `src/identity/parallax/`. Anyone with the URL can view it. Favorites stay in the current browser. Append `#clouds` for the cloud studies or a study ID such as `#L2` to open an individual mark. Earlier H and J links still work.
 
 The static Contact page includes a Netlify form named `contact`. Detection and notifications are managed in the Netlify dashboard. Without a detected form the page offers the provisional email address.
 

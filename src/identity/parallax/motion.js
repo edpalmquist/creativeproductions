@@ -5,12 +5,18 @@ const weaveFields=[
  ['Foot height',32,65,46],['Stem length',0,38,0],['Corner radius',6,15,9],
 ]
 function weaveCustom(id,settings){
- const [span,gap,reach,footHeight,leg,tip]=settings
- const shape=interlock({span,gap,reach,footHeight,leg,tip,round:18+tip*2,bend:tip+7})
- const detail=weaveFields.map(([name],i)=>name+' '+settings[i]).join('  ·  ')
+ const [span,gap,reach,footHeight,leg,tip,dot=1]=settings
+ const shape=interlock({span,gap,reach,footHeight,leg,tip,dot:!!dot,round:18+tip*2,bend:tip+7})
+ const detail=weaveFields.map(([name],i)=>name+' '+settings[i]).join('  ·  ')+(dot?'':'  ·  No dot')
  return {id,name:'Custom',...shape,detail,settings:[...settings]}
 }
 function weaveSteps(){
+ if(seventh)return [
+  ['K0',lookup('K0').d,'Starting point','Two open letters weave into an S. A small slanted dot completes the question mark.'],
+  ['K2',lookup('K2').d,'Equal arms','The long ends move in by 55 units. The top and bottom of each letter now line up.'],
+  ['L1',lookup('L1').d,'One cloud','Only the outer edge of the C changes. Its straight inner edge keeps the same diagonal gap.'],
+  ['L2',lookup('L2').d,'Two clouds','The right side of the P picks up the curves of the C. Open either study to compare it with and without the dot.'],
+ ]
  return [
  ['E1',lookup('E1').d,'E1 before the move','The little white trapezoid sits inside the right panel.'],
  ['H1',interlock({...sourceSettings,phase:.73}).d,'A new foot','The inset drops below the left edge of the P. All three shapes keep their original proportions.'],

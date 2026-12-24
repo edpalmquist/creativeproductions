@@ -1,12 +1,13 @@
 const $ = s=>document.querySelector(s)
 const $$ = s=>Array.from(document.querySelectorAll(s))
-const {groups,originals,lettering,letters,home,round='04',tune=false} = JSON.parse($('#data').textContent)
+const {groups,originals,lettering,letters,home,round='04',tune=false,earlier=[],alternates=[],seed} = JSON.parse($('#data').textContent)
 const all = groups.flatMap(g=>g.items)
+const seventh=round==='07'
 const custom=new Map()
-const lookup = id=>[...all,...originals].find(i=>i.id===id)||custom.get(id)
+const lookup = id=>[...all,...originals,...earlier,...alternates].find(i=>i.id===id)||custom.get(id)
 const reference = tune?originals[1].id:'01'
-const hasMotion = round==='06'
-const tabs = groups.map((_,i)=>i).concat(hasMotion?['motion','adjust']:tune?['adjust']:[])
+const hasMotion = round==='06'||seventh
+const tabs = groups.map((_,i)=>i).concat(seventh?['earlier','adjust']:hasMotion?['motion','adjust']:tune?['adjust']:[])
 const icons = {
   adjust:'M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4ZM13 14v6h4v-6Z',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',
   close:'M5 5l14 14M5 19 19 5',play:'M6 3.5 20 12 6 20.5Z',pause:'M8 5v14m8-14v14',
@@ -26,7 +27,8 @@ function art(item,full=false,px=null){
  const size = px?' width="'+px+'"':''
  return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="'+(full?'logo':'symbol')+'"'+size+' viewBox="'+left+' 0 '+(full?1882-left:334)+' 290"><path'+transform+' fill-rule="evenodd" d="'+item.d+'"/>'+(full?lettering:'')+'</svg>'
 }
-const cacheKey='creative.parallax.'+round+'.shortlist'
+// Both versions of the interlock board share favorites on the same device.
+const cacheKey='creative.parallax.'+(seventh?'06':round)+'.shortlist'
 /*pair-tools*/
 function read(){
  if(tune)restoreCustom()
@@ -36,7 +38,7 @@ function read(){
 let picks=read(), view=0, last=0, selected, sequence=[], comparison=null
 const gallery=$('#gallery'), focusBox=$('#focus'), movie=$('#movie'), frame=$('iframe')
 const current=()=>comparison?lookup(comparison):selected
-const items=()=>view==='saved'?[...picks].map(lookup):view==='old'?originals:view==='all'?all:groups[view].items
+const items=()=>view==='saved'?[...picks].map(lookup):view==='old'?originals:view==='earlier'?earlier:view==='all'?all:groups[view].items
 const label = item=>'<span class="code">'+item.id+'</span>'+item.name
 const pressed=(el,val)=>el.setAttribute('aria-pressed',String(!!val))
 function star(el,item) {
@@ -65,7 +67,7 @@ window.addEventListener('storage',e=>{
 })
 $('#brand').innerHTML=art(originals[0],true)
 $('nav').innerHTML=groups.map((group,i)=>'<button data-view="'+i+'"><small>'+group.items[0].id[0]+'</small>'+group.title+'</button>').join('')+
- (hasMotion?'<button data-view="motion"><small>'+icon('play')+'</small>From E1</button>':'')+
+ (seventh?'<button data-view="earlier"><small>H/J</small>Earlier</button>':hasMotion?'<button data-view="motion"><small>'+icon('play')+'</small>From E1</button>':'')+
  (tune?'<button data-view="adjust"><small>'+icon('adjust')+'</small>Adjust</button>':'')+
  '<button class="all" aria-label="All '+all.length+' studies" title="All '+all.length+' studies" data-view="all">'+icon('grid')+'<span>All '+all.length+'</span></button>'
 function change(next){
@@ -77,6 +79,10 @@ function change(next){
 function render(){
  if(hasMotion)stopMotion()
  gallery.oninput=null
+ if(seventh){
+   $('#replay').hidden=!['earlier','motion'].includes(view)
+   $('#replay').innerHTML=view==='motion'?icon('left')+'Earlier':icon('play')+'From E1'
+ }
  const cards=view==='adjust'||view==='motion'?[]:items()
  $$('[data-view]').forEach(el=>pressed(el,el.dataset.view===String(view)))
  pressed($('#old'),view==='old')
@@ -110,6 +116,10 @@ $('nav').onclick=e=>{
  const v=button.dataset.view
  change(v==='all'||tabs.includes(v)?v:Number(v))
 }
+if(seventh){
+ $('#notes').insertAdjacentHTML('beforebegin','<button id="replay" hidden></button>')
+ $('#replay').onclick=()=>change(view==='motion'?'earlier':'motion')
+}
 $('#brand').onclick=$('#old').onclick=()=>change(view==='old'?last:'old')
 $('#saved').onclick=()=>change(view==='saved'?last:'saved')
 $('#back').onclick=()=>change(last)
@@ -140,6 +150,7 @@ gallery.onclick=e=>{
  }else change(last)
 }
 function restoreFamily(){
+ if(seventh&&view==='motion'&&earlier.includes(selected))change('earlier')
  if(typeof view==='number'&&all.includes(selected)){
    const group=groups.findIndex(group=>group.items.includes(selected))
    if(group!==view)change(group)
@@ -153,6 +164,10 @@ function openDetail(){
 function updateStudy(){
  const item=current()
  if(tune)$('#edit').hidden=!item.settings
+ if(seventh){
+   $('#dot').hidden=!item.alternate||!!(comparison&&comparison!==selected.alternate)
+   $('#dot').textContent=item.dot?'Remove dot':'Add dot'
+ }
  $('.title').innerHTML=label(item)
  $('.drawing').innerHTML=art(item)
  $('.spec .full').innerHTML=art(item,true)
@@ -165,6 +180,18 @@ function updateStudy(){
  })
  $$('#focus .arrows,#movie [data-move]').forEach(el=>el.hidden=sequence.length<2)
  sync()
+}
+if(seventh){
+ const controls=document.createElement('div')
+ controls.className='studyActions'
+ $('#project').before(controls)
+ controls.append($('#project'))
+ controls.insertAdjacentHTML('beforeend','<button id="dot" hidden></button>')
+ $('#dot').onclick=()=>{
+  const other=current().alternate
+  comparison=other===selected.id?null:other
+  updateStudy()
+ }
 }
 $$('[data-switch]').forEach(btn=>btn.onclick=()=>{
  comparison=btn.dataset.switch==='study'?null:btn.dataset.switch
@@ -193,25 +220,28 @@ window.addEventListener('keydown',e=>{
  }
 })
 // Display the built homepage in isolation. Changing the brand never restarts playback.
+let reelStudy
 function showLogo(){
  const item=current()
+ if(comparison!==reference)reelStudy=item
  $('#now').innerHTML='<b>'+item.id+'</b> &nbsp;'+item.name
  const logo=frame.contentDocument?.querySelector('.brand')
  if(logo)logo.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(item,true).replace('<svg ','<svg fill="white" '))
  $('#compare').hidden=selected.id===reference
  pressed($('#compare'),comparison===reference)
- $('#compare').textContent=comparison===reference?'Back to '+selected.id:(tune?reference:'Original')
+ $('#compare').textContent=comparison===reference?'Back to '+reelStudy.id:(tune?reference:'Original')
  $$('#movie [data-move]').forEach(el=>el.hidden=sequence.length<2)
  sync()
 }
 $('#compare').onclick=()=>{
- comparison=comparison===reference?null:reference
+ comparison=comparison===reference?(reelStudy===selected?null:reelStudy.id):reference
  showLogo()
 }
 const pause=$('#pause')
 function openReel(){
  movie.showModal()
  pause.hidden=true
+ reelStudy=selected
  showLogo()
  frame.srcdoc=location.protocol==='file:'?home:home.replace('</head>','<link rel="stylesheet" href="https://use.typekit.net/ism4trt.css"></head>')
 }
@@ -274,7 +304,8 @@ $('.typegrid').innerHTML=tune?construction():facets.map(([l,x,width,guide,name,d
 $('#notes').onclick=()=>$('#type').showModal()
 $$('[data-jump]').forEach(btn=>btn.onclick=()=>{
  $('#type').close()
- begin(btn.dataset.jump,originals.some(o=>o.id===btn.dataset.jump)?originals:all)
+ const id=btn.dataset.jump
+ begin(id,originals.some(o=>o.id===id)?originals:earlier.some(o=>o.id===id)?earlier:all)
  openDetail()
 })
 render()
@@ -284,6 +315,22 @@ function openLink(){
  if(id==='MOTION'&&hasMotion)return change('motion')
  if(id==='ADJUST'&&tune)return change('adjust')
  if(id==='ALL')return change('all')
+ if(seventh){
+  if(id==='CLOUDS')return change(1)
+  if(id==='EARLIER')return change('earlier')
+  if(originals.some(item=>item.id===id)||earlier.some(item=>item.id===id)){
+   change(earlier.some(item=>item.id===id)?'earlier':'old')
+   begin(id,items())
+   return openDetail()
+  }
+  const variant=alternates.find(item=>item.id===id)
+  if(variant){
+   change(groups.findIndex(g=>g.items.some(i=>i.id===variant.base)))
+   begin(variant.base,all)
+   comparison=id
+   return openDetail()
+  }
+ }
  if(!all.some(item=>item.id===id))return
  change(groups.findIndex(g=>g.items.some(i=>i.id===id)))
  begin(id,all)

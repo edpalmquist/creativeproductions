@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
+import { interlock } from "../src/identity/parallax/interlock.mjs";
 
 const out = "dist/site/";
 const page = name => readFileSync(out + name + "index.html", "utf8");
@@ -33,15 +34,34 @@ test("the logo route contains the current board and reuses the site assets", () 
   assert.deepEqual(readdirSync(out + "logo"), ["index.html"]);
   assert.doesNotMatch(logo, /Client Review|127\.0\.0\.1|\/Volumes\/|\/Users\/|\.mov\b/);
   const review = JSON.parse(logo.match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
-  assert.equal(review.round, "06");
-  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["H1","H2","H3","J1","J2","J3"]);
-  assert.deepEqual(review.originals.map(i => i.id), ["01", "E1"]);
+  assert.equal(review.round, "07");
+  assert.deepEqual(review.groups.flatMap(g => g.items.map(i => i.id)), ["K1","K2","K3","L1","L2","L3"]);
+  assert.deepEqual(review.earlier.map(i => i.id), ["H1","H2","H3","J1","J2","J3"]);
+  assert.deepEqual(review.originals.map(i => i.id), ["01", "K0", "E1"]);
   assert.ok(readFileSync(out + "parallax.svg", "utf8").includes(review.lettering));
   assert.match(review.home, /class="brand"/);
   assert.match(review.home, /<video /);
   assert.doesNotMatch(review.home, /<script|<form/);
   for (const [, asset] of (logo + review.home).matchAll(/(?:href=|src=|url\()"\/([^"]+)"/g)) {
     assert.ok(existsSync(out + asset), asset);
+  }
+});
+
+test("the phone reference and six pairs of dotted and dotless outlines are reproducible", () => {
+  const review = JSON.parse(page("logo/").match(/<script id="data" type="application\/json">(.*?)<\/script>/s)[1]);
+  assert.deepEqual(review.seed, [190, 18, 55, 50, 38, 8]);
+  const drawings = [...review.groups.flatMap(group => group.items), review.originals[1], ...review.alternates];
+  const byId = new Map(drawings.map(item => [item.id, item]));
+  assert.equal(byId.size, 12);
+  assert.equal(new Set(drawings.map(item => item.d)).size, 12);
+  const phone = {span:190, gap:18, reach:55, footHeight:50, leg:38, tip:8, round:34, bend:15};
+  assert.equal(byId.get("K0").d, interlock(phone).d);
+  assert.equal(byId.get("K1").d, interlock({...phone, dot:false}).d);
+  for (const item of drawings) {
+    assert.equal(byId.get(item.alternate).alternate, item.id);
+    assert.notEqual(byId.get(item.alternate).dot, item.dot);
+    assert.equal(item.d.match(/M/g).length, item.dot ? 3 : 2);
+    assert.doesNotMatch(item.d, /NaN|Infinity|undefined/);
   }
 });
 

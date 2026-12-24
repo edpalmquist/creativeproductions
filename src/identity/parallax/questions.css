@@ -1,0 +1,16 @@
+.studyActions{display:flex;align-items:center;gap:1.45em;flex-wrap:wrap}
+#dot{font-weight:540;text-decoration:underline;text-underline-offset:.3em;text-decoration-color:var(--line)}
+#dot:hover{text-decoration-color:var(--ink)}
+[data-dot-switch]{margin-left:auto;margin-right:1.4em;gap:.6em}
+[data-dot-switch]::before{content:'';width:.8em;height:.8em;transform:skewY(-23.96deg);border:1px solid;border-radius:2px}
+[data-dot-switch][aria-pressed=true]::before{background:var(--ink)}
+.sliders label:has(input:disabled){opacity:.4}
+.sliders input:disabled{cursor:default}
+@media(max-width:760px){
+ .studyActions{gap:1.25em;justify-content:center}
+ .slidertitle h2{font-size:1.28em}
+ main footer:has(#replay:not([hidden])) .edition{display:none}
+ #focus .compare{gap:12px}
+ #focus .title{gap:.5em;font-size:clamp(15px,4.2vw,18px)}
+ #focus .spec{padding-bottom:2vh}
+}

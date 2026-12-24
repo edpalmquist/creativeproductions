@@ -4,12 +4,20 @@ export function interlock(options={}){
  const {
    span=232, gap=17, reach=73, leg=0, footHeight=46, footGap=gap, tip=9,
    spine=53, rail=50, slope=4/9, round=36, bend=16, mode='woven', phase=1,
+   dot=true, align='offset',
  }=options
  const r=Math.hypot(1,slope), step=rail+gap*r
  let width=span+spine+gap
  // [x, y] for the upper and lower tips on either side, before the shear.
  let ct=[span-reach,0], cb=[span,2*step]
  let pt=[spine+gap,step], pb=[spine+gap+reach,3*step]
+ // The long tips face each other. For a matched pair, trim each to
+ // the shorter arm or split the difference between the two lengths.
+ if(align==='short'||align==='middle'){
+   const arm=span-reach*(align==='short'?1:.5)
+   ct[0]=cb[0]=arm
+   pt[0]=pb[0]=width-arm
+ }
  let moveX=0,moveY=0,soften=1,lip=0
  if(mode==='source'){
    // E1 has a 26-unit vertical channel, a 54-unit island and two 153×208
@@ -51,7 +59,7 @@ export function interlock(options={}){
    [width,q+rail,round]]
  const x=d+moveX,y=q+rail+leg+footGap*r+moveY
  const foot=[[x,y,tip],[x+spine,y,tip],[x+spine,y+footHeight,tip],[x,y+footHeight,tip]]
- const shapes=[left,right,foot].map(shape=>shape.map(([x,y,t])=>[x,y-slope*x,t]))
+ const shapes=(dot?[left,right,foot]:[left,right]).map(shape=>shape.map(([x,y,t])=>[x,y-slope*x,t]))
  const ys=shapes.flat().map(p=>p[1])
  const y0=Math.min(...ys),y1=Math.max(...ys)
  const scale=Math.min(332/width,282/(y1-y0))

@@ -4,7 +4,8 @@ const fields=hasMotion?weaveFields:[
  ['Panel gap',14,46,26],['Opening height',90,132,112],['Opening depth',88,116,99],
  ['Inset size',32,66,54],['Lift the P',-16,24,0],['Corner radius',0,68,31],
 ]
-let values=fields.map(x=>x[3])
+const defaults=()=>seventh?[...seed,1]:fields.map(x=>x[3])
+let values=defaults()
 function customMark(id,settings){
  if(hasMotion)return weaveCustom(id,settings)
  const [gap,mouth,depth,inset,lift,outer]=settings
@@ -16,7 +17,10 @@ function restoreCustom(){
  try{
   const list=JSON.parse(localStorage.getItem(cacheKey+'.shapes')||'{}')
   for(const [id,nums] of Object.entries(list)){
-   if(/^T[1-9]\d*$/.test(id)&&Array.isArray(nums)&&nums.length===fields.length&&fields.every(([,min,max],i)=>Number.isInteger(nums[i])&&nums[i]>=min&&nums[i]<=max))
+   if(!/^T[1-9]\d*$/.test(id)||!Array.isArray(nums))continue
+   if(seventh&&nums.length===fields.length)nums.push(1)
+   if(seventh&&![0,1].includes(nums[6]))continue
+   if(nums.length===defaults().length&&fields.every(([,min,max],i)=>Number.isInteger(nums[i])&&nums[i]>=min&&nums[i]<=max))
     custom.set(id,customMark(id,nums))
   }
  }catch{}
@@ -30,7 +34,7 @@ function draft(){
  const star=[...picks].map(lookup).find(i=>i.settings?.join()===values.join())
  if(star)return star
  const item=customMark('T'+(Math.max(0,...[...custom.keys()].filter(k=>picks.has(k)).map(k=>+k.slice(1)))+1),values)
- const exact=all.find(study=>study.d===item.d)
+ const exact=[...all,...earlier,...originals].find(study=>study.d===item.d)
  if(exact)return exact
  custom.set(item.id,item)
  return item
@@ -47,7 +51,9 @@ function drawAdjust(){
    </div>
   </div>
   <div class="sliders">
-   <div class="slidertitle"><h2>Adjust ${hasMotion?'H2':'E1'}</h2><button data-reset>Reset</button></div>
+   <div class="slidertitle"><h2>Adjust ${seventh?'K0':hasMotion?'H2':'E1'}</h2>
+    ${seventh?'<button data-dot-switch aria-pressed="'+!!values[6]+'">Show dot</button>':''}
+    <button data-reset>Reset</button></div>
    ${fields.map(([name,min,max],i)=>`<label><span>${name}</span><output aria-hidden="true">${values[i]}</output>
      <input aria-label="${name}" type="range" min="${min}" max="${max}" value="${values[i]}" data-index="${i}"></label>`).join('')}
    <p>Star a version to save its shape and settings.</p>
@@ -63,14 +69,23 @@ function drawAdjust(){
 }
 function paint(){
  const item=draft()
+ if(seventh){
+  pressed($('[data-dot-switch]'),values[6])
+  $('input[data-index="3"]').disabled=!values[6]
+ }
  $('.result .artwork').innerHTML=icon('zoom')+art(item)+art(item,true)
  $('.result .identity').innerHTML=label(item)
  $('.result .save').dataset.id=item.id
  sync()
 }
 function adjustAction(btn){
+ if(btn.hasAttribute('data-dot-switch')){
+  values[6]=1-values[6]
+  paint()
+  return
+ }
  if(btn.hasAttribute('data-reset')){
-  values=fields.map(x=>x[3])
+  values=defaults()
   drawAdjust()
   return
  }
