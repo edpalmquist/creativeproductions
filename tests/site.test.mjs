@@ -27,12 +27,32 @@ test("the three main pages, two unlinked reviews and selected media are deployed
     assert.doesNotMatch(html, /\/(?:logo|branding)\b/);
     assert.doesNotMatch(html, /case studies|services|#work|#clients|#film|draft|line produc/i);
     for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
-      assert.ok(existsSync(out + asset), asset);
+      assert.ok(existsSync(out + asset.split("?")[0]), asset);
     }
   }
 });
 
-test("the first look uses M3 and the existing lettering, without changing other pages", () => {
+test("the site header uses the exact approved option 02 artwork at its natural aspect ratio", () => {
+  const approved = selections.find(item => item.code === "M3");
+  const vector = readFileSync(out + "creative-productions.svg", "utf8");
+  assert.equal(approved.id, "02");
+  assert.ok(vector.includes(`viewBox="0 0 ${approved.width} ${approved.height}"`));
+  assert.ok(vector.includes(`fill="#fff" fill-rule="evenodd" d="${approved.d}"`));
+  assert.equal(readFileSync(out + "favicon.svg", "utf8"), readFileSync(out + "branding/favicon.svg", "utf8"));
+  for (const html of [home, about, contact]) {
+    assert.ok(html.includes(`<img class="brand" src="/creative-productions.svg" alt="Creative Productions" width="${approved.width}" height="${approved.height}"`));
+    assert.doesNotMatch(html, /parallax\.svg/i);
+    assert.match(html, /rel="icon" href="\/favicon\.svg\?v=interlock"/);
+    assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+    assert.match(html, /property="og:image" content="https:\/\/creativeproductions\.netlify\.app\/creative-productions\.png"/);
+  }
+  for (const [file, width, height] of [["apple-touch-icon.png", 180, 180], ["creative-productions.png", 1200, 630]]) {
+    const bytes = readFileSync(out + file);
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [width, height]);
+  }
+});
+
+test("the branding presentation uses M3 and the existing lettering", () => {
   const pitch = page("branding/");
   const choice = review.groups.flatMap(group => group.items).find(item => item.id === "M3");
   assert.doesNotMatch(pitch, /href="\/logo\//);

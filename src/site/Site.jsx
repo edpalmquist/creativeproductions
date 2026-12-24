@@ -22,7 +22,7 @@ function describeFrame(name, alt) {
 function Header({ page, brand }) {
   return <header>
     <a href="/" aria-label="Creative Productions home" aria-current={page === "home" ? "page" : undefined}>
-      {brand ?? <img className="brand" src="/parallax.svg" alt="Creative Productions" width="1882" height="290" />}
+      {brand ?? <img className="brand" src="/creative-productions.svg" alt="Creative Productions" width="1763" height="290" />}
     </a>
     <nav aria-label="Main">
       {Object.entries(pages).map(([key, title]) =>

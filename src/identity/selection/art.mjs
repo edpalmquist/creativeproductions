@@ -1,5 +1,5 @@
-// Client review only. Take both complete identities from the same sources
-// as the homepage and the published branding presentation.
+// Interlock is used by the public header and option 02. Keep the original
+// Parallax artwork for option 01 and the lettering shared by all versions.
 import { classic, creative, productions, lettering } from '../parallax/wordmark.mjs'
 import { catalog } from '../parallax/pitch.mjs'
 import { move, standalone } from '../initial/lettering.mjs'

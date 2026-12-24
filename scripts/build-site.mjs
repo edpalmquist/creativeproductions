@@ -5,6 +5,7 @@ import { basename } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { renderLogoReview } from "../src/identity/selection/render.mjs";
+import { interlock, svg } from "../src/identity/selection/art.mjs";
 import { catalog } from "../src/identity/parallax/pitch.mjs";
 import { buildBranding } from "../src/branding/render.mjs";
 
@@ -29,7 +30,10 @@ const { metafile } = await build({
 });
 const url = extension => "/" + basename(Object.keys(metafile.outputs).find(path => path.endsWith(extension)));
 
+// Render the approved M3 geometry directly, independent of the gallery order.
+writeFileSync(out + "/creative-productions.svg", svg(interlock, "#fff"));
 for (const path of ["hero.mp4", "hero-portrait.mp4", "parallax.svg", "favicon.svg", "images/opening.webp",
+  "apple-touch-icon.png", "creative-productions.png",
   "licenses/Barlow-Condensed.txt", "licenses/DM-Sans.txt", "licenses/React.txt"]) {
   copyFileSync("site/" + path, out + "/" + path);
 }
@@ -61,7 +65,16 @@ for (const [page, [title, description]] of Object.entries(pages)) {
     <meta name="robots" content="noindex, nofollow">
     <title>${title}</title>
     <meta name="description" content="${description}">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://creativeproductions.netlify.app/creative-productions.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Creative Productions">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg?v=interlock" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
     <link rel="preconnect" href="https://use.typekit.net" crossorigin>
     <link rel="stylesheet" href="https://use.typekit.net/ism4trt.css">
     <link rel="stylesheet" href="${url(".css")}">
