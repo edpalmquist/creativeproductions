@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import { catalog as review } from "../src/identity/parallax/pitch.mjs";
 import { selections } from "../src/identity/selection/selection.mjs";
 import { catalog as priorReview } from "../src/identity/parallax/questions.mjs";
@@ -29,6 +30,28 @@ test("the three main pages, two unlinked reviews and selected media are deployed
     for (const [, asset] of html.matchAll(/(?:href|src)="\/([^"]*)"/g)) {
       assert.ok(existsSync(out + asset.split("?")[0]), asset);
     }
+  }
+});
+
+test("only Home, About and Contact load the supplied GTM container and initialize the queue once", () => {
+  const loader = '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PN66937H"></script>';
+  for (const html of [home, about, contact]) {
+    const head = html.split("</head>")[0];
+    assert.equal(head.indexOf("<script"), head.indexOf(loader));
+    assert.equal(html.match(/googletagmanager\.com/g)?.length, 1);
+    const scripts = [...head.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, 1);
+    const queue = [{ event: "existing" }];
+    const context = { dataLayer: queue, Date };
+    context.window = context;
+    runInNewContext(scripts[0][1], context);
+    assert.equal(context.dataLayer, queue);
+    assert.equal(queue.length, 2);
+    assert.equal(queue[1][0], "js");
+    assert.ok(queue[1][1] instanceof Date);
+  }
+  for (const html of [page("logo/"), page("branding/")]) {
+    assert.doesNotMatch(html, /googletagmanager\.com|GTM-PN66937H|\bgtag\(/);
   }
 });
 

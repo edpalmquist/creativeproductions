@@ -60,6 +60,14 @@ for (const [page, [title, description]] of Object.entries(pages)) {
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <!-- Google Tag Manager -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PN66937H"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <!-- End Google Tag Manager -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#290f1f">
     <meta name="robots" content="noindex, nofollow">
