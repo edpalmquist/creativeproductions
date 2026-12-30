@@ -289,6 +289,12 @@ test("About loops uncropped stills with native proportions and no caption overla
   assert.doesNotMatch(strips[1][2], /alt="[^"]/);
 });
 
+test("Contact displays and links to the address on the production domain", () => {
+  const address = "info@creativeproductionsinc.com";
+  assert.ok(contact.includes(`href="mailto:${address}">${address}</a>`));
+  assert.doesNotMatch(home + about + contact, /info@creativeproductions\.com/i);
+});
+
 test("Netlify can detect the real form in the initial HTML", () => {
   assert.match(contact, /<form name="contact"[^>]*data-netlify="true"[^>]*method="POST"/);
   for (const name of ["name", "email", "message"]) {

@@ -1,4 +1,4 @@
-const email = "info@creativeproductions.com";
+const email = "info@creativeproductionsinc.com";
 const pages = { about: "About", contact: "Contact" };
 
 // Source dimensions preserve native framing before each image loads.
